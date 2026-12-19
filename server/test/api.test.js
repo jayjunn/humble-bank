@@ -5,17 +5,20 @@ const app = require('../src/app');
 
 let mongo;
 
+// The first run downloads a MongoDB binary, which takes far longer than Jest's 5s default.
+const SETUP_TIMEOUT = 120_000;
+
 beforeAll(async () => {
   mongo = await MongoMemoryServer.create();
   await mongoose.connect(mongo.getUri());
-});
+}, SETUP_TIMEOUT);
 
-afterEach(() => mongoose.connection.db.dropDatabase());
+afterEach(() => mongoose.connection.db?.dropDatabase());
 
 afterAll(async () => {
   await mongoose.disconnect();
-  await mongo.stop();
-});
+  await mongo?.stop();
+}, SETUP_TIMEOUT);
 
 const signup = async (email = 'jun@example.com') => {
   const res = await request(app).post('/auth/signup').send({ email, password: 'secret123' });

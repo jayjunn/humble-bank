@@ -31,6 +31,15 @@
     ],
     "runtimeVersion": {
       "policy": "appVersion"
+    },
+    "owner": "jayjunn",
+    "extra": {
+      "eas": {
+        "projectId": "658078e5-0cbb-4c6e-a740-c685388702b2"
+      }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/658078e5-0cbb-4c6e-a740-c685388702b2"
     }
   }
 }

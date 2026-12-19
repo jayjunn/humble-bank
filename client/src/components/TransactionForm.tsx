@@ -1,16 +1,18 @@
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { router } from 'expo-router';
 import Button from './Button';
 import Header from './Header';
-import Field from './Field';
+import Field, { AmountInput } from './Field';
 import DatePickerField from './DatePickerField';
 import CategoryPicker from './CategoryPicker';
 import SuccessOverlay from './SuccessOverlay';
 import type { CategoryId } from '../lib/categories';
 import type { TransactionInput } from '../lib/types';
 import { notify } from '../lib/confirm';
+import { haptics } from '../lib/haptics';
 import tw from '../lib/tw';
 
 type Props = {
@@ -39,33 +41,44 @@ export default function TransactionForm({ title, isSpending, initial, onSubmit, 
       category: isSpending ? category : 'income',
       created: date.toISOString(),
     });
+    haptics.success();
     setSuccess(true);
-    setTimeout(() => router.back(), 700);
+    setTimeout(() => router.back(), 750);
   };
 
   return (
-    <SafeAreaView style={tw`flex-1 bg-white`}>
+    <SafeAreaView style={tw`flex-1 bg-canvas`}>
       <SuccessOverlay visible={success} />
-      <Header title={title} left={{ icon: 'left', label: 'Back', onPress: () => router.back() }} />
+      <Header title={title} left={{ icon: 'close', label: 'Close', onPress: () => router.back() }} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={tw`flex-1`}>
-        <ScrollView contentContainerStyle={tw`items-center pt-10 pb-10 gap-2`} keyboardShouldPersistTaps="handled">
-          <Field
-            label={isSpending ? 'How much did you spend?' : 'How much do you want to put in?'}
-            placeholder="£"
-            value={amount}
-            onChangeText={setAmount}
-            keyboardType="decimal-pad"
-          />
-          <Field
-            label="Description"
-            placeholder={isSpending ? 'eg. Spotify subscription' : 'eg. Refund from Apple'}
-            value={description}
-            onChangeText={setDescription}
-          />
-          {isSpending && <CategoryPicker value={category} onChange={setCategory} />}
-          <DatePickerField value={date} onChange={setDate} />
-          <Button label="Save" onPress={save} />
-          {onDelete && <Button label="Delete" variant="ghost" onPress={onDelete} />}
+        <ScrollView contentContainerStyle={tw`px-5 pt-6 pb-10`} keyboardShouldPersistTaps="handled">
+          <Animated.View entering={FadeInDown.springify().damping(16)}>
+            <AmountInput
+              label={isSpending ? 'How much did you spend?' : 'How much do you want to put in?'}
+              value={amount}
+              onChangeText={setAmount}
+            />
+          </Animated.View>
+          <Animated.View entering={FadeInDown.delay(60).springify().damping(16)}>
+            <Field
+              label="Description"
+              placeholder={isSpending ? 'eg. Spotify subscription' : 'eg. Refund from Apple'}
+              value={description}
+              onChangeText={setDescription}
+            />
+          </Animated.View>
+          {isSpending && (
+            <Animated.View entering={FadeInDown.delay(120).springify().damping(16)}>
+              <CategoryPicker value={category} onChange={setCategory} />
+            </Animated.View>
+          )}
+          <Animated.View entering={FadeInDown.delay(180).springify().damping(16)}>
+            <DatePickerField value={date} onChange={setDate} />
+          </Animated.View>
+          <View style={tw`gap-3 mt-2`}>
+            <Button label="Save" onPress={save} />
+            {onDelete && <Button label="Delete" variant="ghost" onPress={onDelete} />}
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

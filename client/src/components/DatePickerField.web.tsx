@@ -1,7 +1,7 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import dayjs from 'dayjs';
-import { Underline } from './Field';
+import { Label } from './Field';
 import tw from '../lib/tw';
 
 type Props = { value: Date; onChange: (date: Date) => void };
@@ -9,16 +9,25 @@ type Props = { value: Date; onChange: (date: Date) => void };
 // The native picker has no web build, so use the browser's date input.
 export default function DatePickerField({ value, onChange }: Props) {
   return (
-    <View style={tw`items-center mb-5`}>
-      <Text style={tw`text-xs font-bold text-ink mb-2.5`}>Date</Text>
-      <input
-        type="date"
-        aria-label="Date"
-        value={dayjs(value).format('YYYY-MM-DD')}
-        onChange={(e) => e.target.value && onChange(dayjs(e.target.value).toDate())}
-        style={{ fontFamily: 'system-ui, -apple-system, sans-serif', border: 'none', fontSize: 16, color: tw.color('ink'), textAlign: 'center', background: 'transparent' }}
-      />
-      <Underline />
+    <View style={tw`w-full max-w-[320px] self-center mb-6`}>
+      <Label>Date</Label>
+      <View style={tw`h-14 px-4 rounded-2xl bg-surface border border-line justify-center`}>
+        <input
+          type="date"
+          aria-label="Date"
+          value={dayjs(value).format('YYYY-MM-DD')}
+          onChange={(e) => e.target.value && onChange(dayjs(e.target.value).toDate())}
+          style={{
+            fontFamily: 'Inter_500Medium, system-ui, sans-serif',
+            border: 'none',
+            outline: 'none',
+            fontSize: 16,
+            color: tw.color('ink'),
+            textAlign: 'left', width: '100%',
+            background: 'transparent',
+          }}
+        />
+      </View>
     </View>
   );
 }

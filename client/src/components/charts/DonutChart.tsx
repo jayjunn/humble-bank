@@ -1,29 +1,57 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import Animated, { Easing, SharedValue, useAnimatedProps, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, G } from 'react-native-svg';
+import useCountUp from '../../hooks/useCountUp';
 import { formatMoney } from '../../lib/summary';
 import tw from '../../lib/tw';
 
 type Slice = { id: string; label: string; color: string; total: number };
 
-const SIZE = 180;
-const STROKE = 22;
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+
+const SIZE = 200;
+const STROKE = 24;
 const R = (SIZE - STROKE) / 2;
 const C = 2 * Math.PI * R;
-const GAP = 2; // surface gap between segments
+const GAP = 3; // surface gap between segments
+
+type ArcProps = { color: string; dash: number; offset: number; dimmed: boolean; progress: SharedValue<number>; onPress: () => void };
+
+// Each arc sweeps in from 12 o'clock as `progress` goes 0 → 1.
+function Arc({ color, dash, offset, dimmed, progress, onPress }: ArcProps) {
+  const props = useAnimatedProps(() => {
+    const d = dash * progress.value;
+    return { strokeDasharray: [d, C - d], strokeDashoffset: -offset * progress.value };
+  });
+  return (
+    <AnimatedCircle
+      cx={SIZE / 2}
+      cy={SIZE / 2}
+      r={R}
+      fill="none"
+      stroke={color}
+      strokeLinecap="butt"
+      strokeWidth={dimmed ? STROKE - 10 : STROKE}
+      strokeOpacity={dimmed ? 0.3 : 1}
+      animatedProps={props}
+      onPress={onPress}
+    />
+  );
+}
 
 export default function DonutChart({ data }: { data: Slice[] }) {
   const [selected, setSelected] = useState<string | null>(null);
+  const progress = useSharedValue(0);
   const total = data.reduce((s, d) => s + d.total, 0);
   const active = data.find((d) => d.id === selected);
+  const centre = useCountUp(active ? active.total : total, 450);
+
+  useEffect(() => {
+    progress.set(withTiming(1, { duration: 1000, easing: Easing.out(Easing.cubic) }));
+  }, [progress]);
 
   const lengths = data.map((d) => (d.total / total) * C);
-  const arcs = data.map((d, i) => ({
-    ...d,
-    dash: Math.max(lengths[i] - (data.length > 1 ? GAP : 0), 1),
-    offset: lengths.slice(0, i).reduce((a, b) => a + b, 0),
-  }));
-
   const toggle = (id: string) => setSelected((s) => (s === id ? null : id));
 
   return (
@@ -31,42 +59,40 @@ export default function DonutChart({ data }: { data: Slice[] }) {
       <View accessibilityRole="image" accessibilityLabel={`Spending by category, total ${formatMoney(total)}`}>
         <Svg width={SIZE} height={SIZE}>
           <G rotation={-90} origin={`${SIZE / 2}, ${SIZE / 2}`}>
-            {arcs.map((a) => (
-              <Circle
-                key={a.id}
-                cx={SIZE / 2}
-                cy={SIZE / 2}
-                r={R}
-                fill="none"
-                stroke={a.color}
-                strokeWidth={selected && selected !== a.id ? STROKE - 8 : STROKE}
-                strokeOpacity={selected && selected !== a.id ? 0.35 : 1}
-                strokeDasharray={`${a.dash} ${C - a.dash}`}
-                strokeDashoffset={-a.offset}
-                onPress={() => toggle(a.id)}
+            <Circle cx={SIZE / 2} cy={SIZE / 2} r={R} fill="none" stroke={tw.color('chip')} strokeWidth={STROKE} />
+            {data.map((d, i) => (
+              <Arc
+                key={d.id}
+                color={d.color}
+                dash={Math.max(lengths[i] - (data.length > 1 ? GAP : 0), 1)}
+                offset={lengths.slice(0, i).reduce((a, b) => a + b, 0)}
+                dimmed={!!selected && selected !== d.id}
+                progress={progress}
+                onPress={() => toggle(d.id)}
               />
             ))}
           </G>
         </Svg>
         <View style={tw`absolute inset-0 items-center justify-center`} pointerEvents="none">
-          <Text style={tw`text-xs font-bold text-faint`}>{active ? active.label : 'Spent'}</Text>
-          <Text style={tw`text-xl font-bold text-ink`}>{formatMoney(active ? active.total : total)}</Text>
+          <Text style={tw`text-xs font-semi text-muted`}>{active ? active.label : 'Spent'}</Text>
+          <Text style={tw`text-2xl font-black text-ink mt-0.5`}>{formatMoney(centre)}</Text>
         </View>
       </View>
 
       {/* Legend doubles as the table view: label, amount and share for every slice. */}
-      <View style={tw`w-[280px] mt-5`}>
+      <View style={tw`self-stretch mt-6`}>
         {data.map((d) => (
           <Pressable
             key={d.id}
             onPress={() => toggle(d.id)}
             accessibilityRole="button"
-            style={tw.style('flex-row items-center py-1.5 px-2 rounded-lg', selected === d.id && 'bg-chip')}
+            accessibilityLabel={`${d.label} ${formatMoney(d.total)}`}
+            style={tw.style('flex-row items-center py-2.5 px-3 rounded-xl', selected === d.id && 'bg-chip')}
           >
-            <View style={[tw`w-2.5 h-2.5 rounded-full mr-2.5`, { backgroundColor: d.color }]} />
-            <Text style={tw`flex-1 text-xs font-bold text-ink`}>{d.label}</Text>
-            <Text style={tw`text-xs font-bold text-ink w-16 text-right`}>{formatMoney(d.total)}</Text>
-            <Text style={tw`text-xs font-bold text-faint w-12 text-right`}>{`${Math.round((d.total / total) * 100)}%`}</Text>
+            <View style={[tw`w-2.5 h-2.5 rounded-full mr-3`, { backgroundColor: d.color }]} />
+            <Text style={tw`flex-1 text-sm font-semi text-ink`}>{d.label}</Text>
+            <Text style={tw`text-sm font-heavy text-ink`}>{formatMoney(d.total)}</Text>
+            <Text style={tw`text-xs font-semi text-muted w-12 text-right`}>{`${Math.round((d.total / total) * 100)}%`}</Text>
           </Pressable>
         ))}
       </View>

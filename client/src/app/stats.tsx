@@ -1,19 +1,21 @@
 import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { router } from 'expo-router';
 import Header from '../components/Header';
 import DonutChart from '../components/charts/DonutChart';
 import MonthlyBarChart from '../components/charts/MonthlyBarChart';
+import { Icon } from '../components/Icon';
 import { useMe, useTransactions } from '../hooks/queries';
 import { monthlySpending, spendingByCategory } from '../lib/summary';
-import tw from '../lib/tw';
+import tw, { shadow } from '../lib/tw';
 
-const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <View style={tw`w-full items-center mb-12`}>
-    <Text style={tw`self-start px-10 text-xs font-bold text-ink mb-5`}>{title}</Text>
+const Card = ({ title, index, children }: { title: string; index: number; children: React.ReactNode }) => (
+  <Animated.View entering={FadeInDown.delay(index * 100).springify().damping(16)} style={[tw`mx-5 mb-5 p-5 bg-surface rounded-3xl`, shadow]}>
+    <Text style={tw`text-base font-heavy text-ink mb-5`}>{title}</Text>
     {children}
-  </View>
+  </Animated.View>
 );
 
 export default function Stats() {
@@ -22,19 +24,22 @@ export default function Stats() {
   const byCategory = spendingByCategory(transactions);
 
   return (
-    <SafeAreaView style={tw`flex-1`}>
+    <SafeAreaView style={tw`flex-1`} edges={['top']}>
       <Header title="Statistics" left={{ icon: 'left', label: 'Back', onPress: () => router.back() }} />
       <ScrollView contentContainerStyle={tw`pb-10`}>
-        <Section title="This month by category">
+        <Card title="This month by category" index={0}>
           {byCategory.length ? (
             <DonutChart data={byCategory} />
           ) : (
-            <Text style={tw`text-xs font-bold text-faint`}>No spending this month yet</Text>
+            <View style={tw`items-center py-6`}>
+              <Icon name="pie-chart" color={tw.color('faint')} size={28} />
+              <Text style={tw`text-sm font-medium text-muted mt-2`}>No spending this month yet</Text>
+            </View>
           )}
-        </Section>
-        <Section title="Last 6 months">
+        </Card>
+        <Card title="Last 6 months" index={1}>
           <MonthlyBarChart data={monthlySpending(transactions)} budget={me?.budget ?? null} />
-        </Section>
+        </Card>
       </ScrollView>
     </SafeAreaView>
   );

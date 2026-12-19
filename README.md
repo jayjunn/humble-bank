@@ -2,7 +2,8 @@
 
 A budget app that tells you how much you can still spend this month, and where your money went.
 
-**Live demo:** _add the Vercel URL here_ · tap **"Try the demo account"** on the login screen.
+**Live demo:** [humble-bank.vercel.app](https://humble-bank.vercel.app) · tap **"Try the demo account"** on the login screen.
+On a phone, open the `preview` channel of [@jayjunn/humble-bank](https://expo.dev/@jayjunn/humble-bank) in Expo Go.
 
 <p>
   <img src="docs/screenshots/login.png" width="200" />
@@ -19,6 +20,7 @@ A budget app that tells you how much you can still spend this month, and where y
 - **Accounts**: sign up / log in with JWT; every user only sees their own data
 - **Works offline**: the cache is persisted, and changes made offline are queued and sent when the connection is back, even after the app was closed
 - **Optimistic UI**: adding, editing and deleting update the screen instantly and roll back if the server rejects the change
+- **Motion**: spring press feedback, staggered list entrances and layout transitions, count-up balance, animated budget bar, charts that draw in, haptics on save and delete
 - iOS, Android and web from one codebase
 
 ## Tech stack
@@ -29,7 +31,8 @@ A budget app that tells you how much you can still spend this month, and where y
 | Server state | TanStack Query v5 + persist client (AsyncStorage), axios |
 | Client state | Jotai |
 | Styling | Tailwind via [twrnc](https://github.com/jaredh159/tailwind-react-native-classnames) |
-| Charts | Hand-built with react-native-svg |
+| Charts | Hand-built with react-native-svg, animated with Reanimated 4 |
+| UI | Inter, expo-linear-gradient, expo-haptics |
 | API | Node, Express 5, Mongoose 9, MongoDB, JWT, bcrypt |
 | Tests | Jest, React Native Testing Library, Supertest, mongodb-memory-server |
 | CI / hosting | GitHub Actions, Render (API), MongoDB Atlas, Vercel (web), EAS Update (app) |

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { Redirect } from 'expo-router';
 import { useAtomValue } from 'jotai';
 import Button from '../components/Button';
@@ -22,17 +23,21 @@ export default function Index() {
   if (me.data) return <Redirect href={me.data.budget == null ? '/setup' : '/home'} />;
 
   return (
-    <View style={tw`flex-1 items-center justify-center gap-5`}>
+    <View style={tw`flex-1 items-center justify-center gap-5 px-10`}>
       {me.isError ? (
         <>
-          <Text style={tw`text-xs font-bold text-ink`}>{"Can't reach the server"}</Text>
+          <Text style={tw`text-sm font-semi text-body`}>{"Can't reach the server"}</Text>
           <Button label="Try again" onPress={() => me.refetch()} />
         </>
       ) : (
         <>
           <ActivityIndicator color={tw.color('primary')} />
           {/* The free Render instance sleeps when idle and takes a while to wake up. */}
-          {slow && <Text style={tw`text-xs font-bold text-faint`}>Waking up the server, this can take up to a minute…</Text>}
+          {slow && (
+            <Animated.Text entering={FadeIn} style={tw`text-xs font-medium text-muted text-center`}>
+              Waking up the server, this can take up to a minute…
+            </Animated.Text>
+          )}
         </>
       )}
     </View>

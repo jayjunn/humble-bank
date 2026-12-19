@@ -15,7 +15,7 @@ export const monthSummary = (transactions: Transaction[], budget: number, now = 
   const spent = -month.filter((t) => t.amount < 0).reduce((sum, t) => sum + t.amount, 0);
   const remainingDays = now.daysInMonth() - now.date() + 1; // today counts
   const remaining = budget + net;
-  return { remaining, spent, remainingDays, perDay: Math.round(remaining / remainingDays) };
+  return { remaining, spent, budget, remainingDays, perDay: Math.round(remaining / remainingDays) };
 };
 
 // Spending per category for one month, largest first, empty categories dropped.

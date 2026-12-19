@@ -1,12 +1,13 @@
 import React from 'react';
-import { FlatList, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
 import { router } from 'expo-router';
 import { useAtomValue } from 'jotai';
 import Header from '../components/Header';
 import SearchBar from '../components/SearchBar';
 import TransactionItem from '../components/TransactionItem';
-import { Underline } from '../components/Field';
+import { Icon } from '../components/Icon';
 import { useMe, useTransactions } from '../hooks/queries';
 import { searchTermAtom } from '../lib/atoms';
 import { formatMoney, monthSummary } from '../lib/summary';
@@ -20,25 +21,30 @@ export default function Details() {
   const { remaining } = monthSummary(transactions, me?.budget ?? 0);
 
   return (
-    <SafeAreaView style={tw`flex-1 items-center`}>
-      <Header title="Details" left={{ icon: 'left', label: 'Back', onPress: () => router.back() }} />
+    <SafeAreaView style={tw`flex-1`} edges={['top']}>
+      <Header title="All transactions" left={{ icon: 'left', label: 'Back', onPress: () => router.back() }} />
 
-      <View style={tw`flex-row justify-between w-[70%] mb-4`}>
-        <Text style={tw`text-[13px] font-bold text-ink`}>Left this month</Text>
-        <Text style={tw`text-[13px] font-bold text-ink`}>{formatMoney(remaining)}</Text>
-      </View>
-      <Underline width="w-[290px]" />
-
-      <View style={tw`my-4`}>
-        <SearchBar />
+      <View style={tw`flex-row justify-between items-center px-5 mb-4`}>
+        <Text style={tw`text-sm font-semi text-muted`}>Left this month</Text>
+        <Text style={tw`text-base font-heavy text-ink`}>{formatMoney(remaining)}</Text>
       </View>
 
-      <FlatList
-        style={tw`flex-1 w-full`}
+      <SearchBar />
+
+      <Animated.FlatList
+        style={tw`flex-1 mt-4`}
         data={results}
         keyExtractor={(t) => t._id}
-        renderItem={({ item }) => <TransactionItem item={item} />}
-        ListEmptyComponent={<Text style={tw`text-xs font-bold text-faint text-center mt-6`}>Nothing found</Text>}
+        renderItem={({ item, index }) => <TransactionItem item={item} index={index} />}
+        itemLayoutAnimation={LinearTransition.springify().damping(18)}
+        contentContainerStyle={tw`pb-10`}
+        keyboardShouldPersistTaps="handled"
+        ListEmptyComponent={
+          <Animated.View entering={FadeIn} style={tw`items-center mt-10`}>
+            <Icon name="search" color={tw.color('faint')} size={28} />
+            <Text style={tw`text-sm font-medium text-muted mt-2`}>Nothing found</Text>
+          </Animated.View>
+        }
       />
     </SafeAreaView>
   );

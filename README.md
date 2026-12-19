@@ -21,6 +21,8 @@ On a phone, open the `preview` channel of [@jayjunn/humble-bank](https://expo.de
 - **Gemini auto-categories**: while you type a description, Gemini picks the category (structured output, fixed enum)
 - **Gmail receipts**: connect Gmail (read-only OAuth) and receipts, payment confirmations and card approval emails
   become transactions automatically; Gemini extracts merchant, amount, currency, date and category
+- **Auto-capture**: an iPhone Shortcuts automation (Wallet/Transaction trigger) posts each Apple Pay payment to
+  `POST /capture` with a personal key; card-app notification text works too, parsed by Gemini. Duplicates are ignored
 - **Currencies**: KRW, GBP, USD, EUR, JPY
 - **Works offline**: the cache is persisted, and changes made offline are queued and sent when the connection is back, even after the app was closed
 - **Optimistic UI**: adding, editing and deleting update the screen instantly and roll back if the server rejects the change

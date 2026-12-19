@@ -7,7 +7,7 @@ const transactionSchema = new Schema({
   description: { type: String, required: true, trim: true },
   category: { type: String, default: 'other' },
   created: { type: Date, default: Date.now },
-  source: { type: String, enum: ['manual', 'gmail'], default: 'manual' },
+  source: { type: String, enum: ['manual', 'gmail', 'capture'], default: 'manual' },
   externalId: String, // Gmail message id for imported receipts
 });
 

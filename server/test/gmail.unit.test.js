@@ -23,3 +23,13 @@ it('falls back to readable text from HTML', () => {
 it('turns entities and line breaks into text', () => {
   assert.equal(htmlToText('A&amp;B<br>&#8361;3000'), 'A&B\n₩3000');
 });
+
+const { parseAmount } = require('../src/services/capture');
+
+it('parses Wallet amounts in different formats', () => {
+  assert.deepEqual(parseAmount('₩5,600'), { amount: 5600, currency: 'KRW' });
+  assert.deepEqual(parseAmount('5,600원'), { amount: 5600, currency: 'KRW' });
+  assert.deepEqual(parseAmount('£4.20'), { amount: 4.2, currency: 'GBP' });
+  assert.deepEqual(parseAmount(12.5), { amount: 12.5 });
+  assert.deepEqual(parseAmount('free'), { amount: null, currency: null });
+});

@@ -3,10 +3,10 @@ import { store, tokenAtom } from './atoms';
 import { tokenStorage } from './tokenStorage';
 import type { Currency, Profile, SyncResult, Transaction, TransactionInput } from './types';
 
+export const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://humble-bank-api.onrender.com';
+
 // eslint-disable-next-line import/no-named-as-default-member
-export const http = axios.create({
-  baseURL: process.env.EXPO_PUBLIC_API_URL || 'https://humble-bank-api.onrender.com',
-});
+export const http = axios.create({ baseURL: API_URL });
 
 http.interceptors.request.use((config) => {
   const token = store.get(tokenAtom);
@@ -36,6 +36,8 @@ export const api = {
   suggestCategory: (description: string) => data<{ category: string }>(http.post('/ai/category', { description })),
   gmailConnectUrl: (redirect: string) => data<{ url: string }>(http.get('/gmail/connect', { params: { redirect } })),
   gmailSync: () => data<SyncResult & { transactions: Transaction[] }>(http.post('/gmail/sync')),
+  createCaptureKey: () => data<{ key: string }>(http.post('/me/capture-key')),
+  getCaptureKey: () => data<{ key: string }>(http.get('/me/capture-key')),
   gmailDisconnect: () => http.delete('/gmail').then(() => undefined),
   transactions: () => data<Transaction[]>(http.get('/transactions')),
   createTransaction: (input: TransactionInput) => data<Transaction>(http.post('/transactions', input)),

@@ -8,6 +8,7 @@ import Button, { GRADIENT } from '../components/Button';
 import Header from '../components/Header';
 import Field, { Label } from '../components/Field';
 import CurrencyPicker from '../components/CurrencyPicker';
+import AutoCaptureCard from '../components/AutoCaptureCard';
 import SuccessOverlay from '../components/SuccessOverlay';
 import { IconBadge } from '../components/Icon';
 import { useMe, useMoney, useSetBudget, useSetCurrency } from '../hooks/queries';
@@ -110,6 +111,10 @@ export default function Settings() {
 
         <Animated.View entering={FadeInDown.delay(60).springify().damping(16)}>
           <GmailCard />
+        </Animated.View>
+
+        <Animated.View entering={FadeInDown.delay(90).springify().damping(16)}>
+          <AutoCaptureCard />
         </Animated.View>
 
         <Animated.View entering={FadeInDown.delay(120).springify().damping(16)} style={tw`px-5`}>

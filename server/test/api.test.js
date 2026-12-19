@@ -74,7 +74,7 @@ describe('auth', () => {
 describe('budget', () => {
   it('starts empty and can be set', async () => {
     const auth = await signup();
-    assert.deepEqual((await request(app).get('/me').set(auth)).body, { email: 'jun@example.com', budget: null, currency: 'GBP', gmail: { connected: false } });
+    assert.deepEqual((await request(app).get('/me').set(auth)).body, { email: 'jun@example.com', budget: null, currency: 'GBP', gmail: { connected: false }, capture: { enabled: false } });
     assert.equal((await request(app).put('/me/budget').set(auth).send({ budget: 500 })).body.budget, 500);
     assert.equal((await request(app).put('/me/budget').set(auth).send({ budget: -1 })).status, 400);
   });
@@ -208,5 +208,50 @@ describe('gmail receipts', () => {
     const { url } = (await request(app).get('/gmail/connect?redirect=https://evil.example').set(auth)).body;
     const { redirect } = require('jsonwebtoken').decode(new URL(url).searchParams.get('state'));
     assert.equal(redirect, 'https://humble-bank.vercel.app/settings');
+  });
+});
+
+describe('auto-capture (iOS Shortcuts)', () => {
+  const setup = async () => {
+    process.env.GEMINI_API_KEY = 'test';
+    const auth = await signup();
+    await request(app).put('/me/currency').set(auth).send({ currency: 'KRW' });
+    const { key } = (await request(app).post('/me/capture-key').set(auth)).body;
+    return { auth, key };
+  };
+
+  it('records an Apple Pay transaction from merchant + amount text', async () => {
+    const { auth, key } = await setup();
+    mockFetch([['generativelanguage', () => geminiReply({ category: 'cafe' })]]);
+    const res = await request(app).post('/capture').set('Authorization', `Bearer ${key}`).send({ merchant: '스타벅스 강남점', amount: '₩5,600', card: '현대카드' });
+    assert.equal(res.status, 201);
+    assert.match(res.body.message, /스타벅스 강남점/);
+    const [t] = (await request(app).get('/transactions').set(auth)).body;
+    assert.deepEqual([t.amount, t.category, t.source], [-5600, 'cafe', 'capture']);
+
+    // The same payment arriving again within minutes is ignored.
+    const again = await request(app).post('/capture').set('Authorization', `Bearer ${key}`).send({ merchant: '스타벅스 강남점', amount: '₩5,600' });
+    assert.equal(again.body.message, 'Already recorded');
+    assert.equal(await Transaction.countDocuments(), 1);
+  });
+
+  it('reads a card notification with Gemini', async () => {
+    const { key } = await setup();
+    mockFetch([['generativelanguage', () => geminiReply({ isPurchase: true, isRefund: false, merchant: 'GS25', amount: 3200, currency: 'KRW', date: '2026-12-19', category: 'food' })]]);
+    const res = await request(app).post('/capture').set('Authorization', `Bearer ${key}`).send({ text: '[현대카드] 승인 3,200원 GS25 12/19 14:02' });
+    assert.equal(res.status, 201);
+    assert.equal(res.body.transaction.amount, -3200);
+  });
+
+  it('rejects bad keys, other currencies, and rotates keys', async () => {
+    const { auth, key } = await setup();
+    assert.equal((await request(app).post('/capture').set('Authorization', 'Bearer hb_nope').send({ merchant: 'x', amount: 1 })).status, 401);
+    const usd = await request(app).post('/capture').set('Authorization', `Bearer ${key}`).send({ merchant: 'Apple', amount: '$4.99' });
+    assert.equal(usd.status, 422);
+
+    const { key: rotated } = (await request(app).post('/me/capture-key').set(auth)).body;
+    assert.notEqual(rotated, key);
+    assert.equal((await request(app).post('/capture').set('Authorization', `Bearer ${key}`).send({ merchant: 'x', amount: 1 })).status, 401);
+    assert.equal((await request(app).get('/me/capture-key').set(auth)).body.key, rotated);
   });
 });

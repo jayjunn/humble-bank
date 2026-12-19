@@ -9,7 +9,7 @@ export interface Transaction {
   description: string;
   category: CategoryId;
   created: string;
-  source?: 'manual' | 'gmail';
+  source?: 'manual' | 'gmail' | 'capture';
 }
 
 export type TransactionInput = Pick<Transaction, 'amount' | 'description' | 'category' | 'created'>;
@@ -19,6 +19,7 @@ export interface Profile {
   budget: number | null;
   currency: Currency;
   gmail: { connected: boolean; email?: string; lastSyncAt?: string | null };
+  capture?: { enabled: boolean };
 }
 
 export interface SyncResult {

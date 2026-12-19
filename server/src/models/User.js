@@ -6,6 +6,11 @@ const userSchema = new Schema({
   passwordHash: { type: String, required: true },
   budget: { type: Number, default: null }, // monthly spending goal
   currency: { type: String, enum: CURRENCIES, default: 'GBP' },
+  // Personal key for the Shortcuts automation (POST /capture). Hash for lookup, encrypted copy to show again.
+  capture: {
+    keyHash: { type: String, index: true, sparse: true },
+    key: String,
+  },
   gmail: {
     refreshToken: String, // encrypted, see lib/crypto
     email: String,

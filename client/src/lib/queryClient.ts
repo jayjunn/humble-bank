@@ -1,4 +1,5 @@
-import { QueryClient, onlineManager } from '@tanstack/react-query';
+import { QueryClient, focusManager, onlineManager } from '@tanstack/react-query';
+import { AppState, Platform } from 'react-native';
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
@@ -13,9 +14,19 @@ export const keys = {
 // Mutations pause while offline and resume when the connection is back.
 onlineManager.setEventListener((setOnline) => NetInfo.addEventListener((s) => setOnline(!!s.isConnected)));
 
+// Refetch when the app comes back to the foreground, e.g. after Apple Pay logged a payment.
+if (Platform.OS !== 'web') {
+  focusManager.setEventListener((setFocused) => {
+    const sub = AppState.addEventListener('change', (state) => setFocused(state === 'active'));
+    return () => sub.remove();
+  });
+}
+
 export const queryClient = new QueryClient({
   defaultOptions: {
-    queries: { staleTime: 30_000, gcTime: 1000 * 60 * 60 * 24 },
+    // Show the persisted cache instantly, but always refetch on open/focus: payments can arrive
+    // from Gmail or the Shortcuts automation while the app is closed.
+    queries: { staleTime: 0, gcTime: 1000 * 60 * 60 * 24 },
   },
 });
 

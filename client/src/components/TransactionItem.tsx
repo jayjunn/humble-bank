@@ -60,7 +60,7 @@ export default function TransactionItem({ item, index = 0 }: { item: Transaction
         </Text>
         <Text style={tw`text-xs font-medium text-muted mt-0.5`}>
           {pending ? 'Syncing…' : `${category.label} · ${formatDate(item.created)}`}
-          {item.source === 'gmail' ? '  ·  ✉︎ Gmail' : ''}
+          {item.source === 'gmail' ? '  ·  ✉︎ Gmail' : item.source === 'capture' ? '  ·  ⚡ Auto' : ''}
         </Text>
       </View>
       <Text style={tw.style('text-[15px] font-heavy', income ? 'text-primary' : 'text-ink')}>

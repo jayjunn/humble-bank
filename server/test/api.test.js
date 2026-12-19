@@ -1,25 +1,28 @@
+// Run with `npm test` (node:test). Uses MONGO_URL when set (CI), otherwise an in-memory MongoDB.
+const { describe, it, before, after, afterEach } = require('node:test');
+const assert = require('node:assert/strict');
 const request = require('supertest');
 const mongoose = require('mongoose');
-const { MongoMemoryServer } = require('mongodb-memory-server');
 const app = require('../src/app');
 
 let mongo;
 
-// The first run downloads a MongoDB binary, which takes far longer than Jest's 5s default.
-const SETUP_TIMEOUT = 120_000;
-
-// CI provides a real MongoDB through MONGO_URL; locally an in-memory server is started.
-beforeAll(async () => {
-  const url = process.env.MONGO_URL ?? (mongo = await MongoMemoryServer.create()).getUri();
+before(async () => {
+  let url = process.env.MONGO_URL;
+  if (!url) {
+    const { MongoMemoryServer } = require('mongodb-memory-server');
+    mongo = await MongoMemoryServer.create();
+    url = mongo.getUri();
+  }
   await mongoose.connect(url, { dbName: `humble-bank-test-${process.pid}` });
-}, SETUP_TIMEOUT);
+});
 
-afterEach(() => mongoose.connection.db?.dropDatabase());
+afterEach(() => mongoose.connection.db.dropDatabase());
 
-afterAll(async () => {
+after(async () => {
   await mongoose.disconnect();
   await mongo?.stop();
-}, SETUP_TIMEOUT);
+});
 
 const signup = async (email = 'jun@example.com') => {
   const res = await request(app).post('/auth/signup').send({ email, password: 'secret123' });
@@ -30,27 +33,27 @@ describe('auth', () => {
   it('signs up, logs in and rejects a wrong password', async () => {
     await signup();
     const ok = await request(app).post('/auth/login').send({ email: 'JUN@example.com', password: 'secret123' });
-    expect(ok.status).toBe(200);
-    expect(ok.body.token).toBeTruthy();
+    assert.equal(ok.status, 200);
+    assert.ok(ok.body.token);
 
     const bad = await request(app).post('/auth/login').send({ email: 'jun@example.com', password: 'nope1234' });
-    expect(bad.status).toBe(401);
+    assert.equal(bad.status, 401);
   });
 
   it('rejects duplicate emails and protected routes without a token', async () => {
     await signup();
-    expect((await request(app).post('/auth/signup').send({ email: 'jun@example.com', password: 'secret123' })).status).toBe(409);
-    expect((await request(app).get('/transactions')).status).toBe(401);
+    const dup = await request(app).post('/auth/signup').send({ email: 'jun@example.com', password: 'secret123' });
+    assert.equal(dup.status, 409);
+    assert.equal((await request(app).get('/transactions')).status, 401);
   });
 });
 
 describe('budget', () => {
   it('starts empty and can be set', async () => {
     const auth = await signup();
-    expect((await request(app).get('/me').set(auth)).body).toEqual({ email: 'jun@example.com', budget: null });
-    const res = await request(app).put('/me/budget').set(auth).send({ budget: 500 });
-    expect(res.body.budget).toBe(500);
-    expect((await request(app).put('/me/budget').set(auth).send({ budget: -1 })).status).toBe(400);
+    assert.deepEqual((await request(app).get('/me').set(auth)).body, { email: 'jun@example.com', budget: null });
+    assert.equal((await request(app).put('/me/budget').set(auth).send({ budget: 500 })).body.budget, 500);
+    assert.equal((await request(app).put('/me/budget').set(auth).send({ budget: -1 })).status, 400);
   });
 });
 
@@ -62,22 +65,22 @@ describe('transactions', () => {
     await request(app).post('/transactions').set(auth).send({ amount: 100, description: 'Refund', created: '2026-12-10' });
 
     const list = await request(app).get('/transactions').set(auth);
-    expect(list.body.map((t) => t.description)).toEqual(['Refund', 'Lunch']);
+    assert.deepEqual(list.body.map((t) => t.description), ['Refund', 'Lunch']);
 
     const updated = await request(app).put(`/transactions/${older.body._id}`).set(auth).send({ amount: -15 });
-    expect(updated.body.amount).toBe(-15);
+    assert.equal(updated.body.amount, -15);
 
-    expect((await request(app).delete(`/transactions/${older.body._id}`).set(auth)).status).toBe(204);
-    expect((await request(app).get('/transactions').set(auth)).body).toHaveLength(1);
+    assert.equal((await request(app).delete(`/transactions/${older.body._id}`).set(auth)).status, 204);
+    assert.equal((await request(app).get('/transactions').set(auth)).body.length, 1);
   });
 
   it('validates input and keeps users apart', async () => {
     const jun = await signup();
     const other = await signup('other@example.com');
-    expect((await request(app).post('/transactions').set(jun).send({ amount: 'abc', description: 'x' })).status).toBe(400);
+    assert.equal((await request(app).post('/transactions').set(jun).send({ amount: 'abc', description: 'x' })).status, 400);
 
     const mine = await request(app).post('/transactions').set(jun).send({ amount: -5, description: 'Coffee' });
-    expect((await request(app).get('/transactions').set(other)).body).toEqual([]);
-    expect((await request(app).delete(`/transactions/${mine.body._id}`).set(other)).status).toBe(404);
+    assert.deepEqual((await request(app).get('/transactions').set(other)).body, []);
+    assert.equal((await request(app).delete(`/transactions/${mine.body._id}`).set(other)).status, 404);
   });
 });

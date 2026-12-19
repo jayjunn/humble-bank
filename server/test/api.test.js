@@ -8,9 +8,10 @@ let mongo;
 // The first run downloads a MongoDB binary, which takes far longer than Jest's 5s default.
 const SETUP_TIMEOUT = 120_000;
 
+// CI provides a real MongoDB through MONGO_URL; locally an in-memory server is started.
 beforeAll(async () => {
-  mongo = await MongoMemoryServer.create();
-  await mongoose.connect(mongo.getUri());
+  const url = process.env.MONGO_URL ?? (mongo = await MongoMemoryServer.create()).getUri();
+  await mongoose.connect(url, { dbName: `humble-bank-test-${process.pid}` });
 }, SETUP_TIMEOUT);
 
 afterEach(() => mongoose.connection.db?.dropDatabase());

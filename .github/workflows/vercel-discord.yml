@@ -1,0 +1,18 @@
+name: Vercel Discord notify
+on: deployment_status
+jobs:
+  notify:
+    if: contains(fromJSON('["success","failure","error"]'), github.event.deployment_status.state)
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          STATE: ${{ github.event.deployment_status.state }}
+          REPO: ${{ github.event.repository.name }}
+          ENV_NAME: ${{ github.event.deployment.environment }}
+          URL: ${{ github.event.deployment_status.environment_url || github.event.deployment_status.target_url }}
+          SHA: ${{ github.event.deployment.sha }}
+        run: |
+          [ "$STATE" = success ] && ICON="✅" || ICON="❌"
+          MSG="$ICON $REPO | $ENV_NAME | $URL | ${SHA::7}"
+          curl -sf -H "Content-Type: application/json" -d "$(jq -n --arg c "$MSG" '{content:$c}')" "$WEBHOOK"

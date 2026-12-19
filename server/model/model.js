@@ -1,8 +1,6 @@
 const mongoose = require('mongoose');
 
-const Schema = mongoose.Schema;
-
-const transactionSchema = new Schema({
+const transactionSchema = new mongoose.Schema({
   account_balance: { type: Number },
   category: { type: String },
   amount: { type: Number },
@@ -13,10 +11,5 @@ const transactionSchema = new Schema({
 });
 
 const Transaction = mongoose.model('Budget', transactionSchema);
-
-mongoose.connect(`mongodb://localhost:27017/budget`, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-});
 
 module.exports = Transaction;

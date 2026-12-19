@@ -1,7 +1,7 @@
 const router = require('express').Router();
 const Transaction = require('../models/Transaction');
 
-const FIELDS = ['amount', 'description', 'category', 'created'];
+const FIELDS = ['amount', 'description', 'category', 'created']; // source/externalId are server-only
 const pick = (body = {}) => Object.fromEntries(FIELDS.filter((k) => k in body).map((k) => [k, body[k]]));
 
 router.get('/', async (req, res) => {

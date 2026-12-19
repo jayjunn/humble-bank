@@ -8,12 +8,13 @@ import Header from '../components/Header';
 import SearchBar from '../components/SearchBar';
 import TransactionItem from '../components/TransactionItem';
 import { Icon } from '../components/Icon';
-import { useMe, useTransactions } from '../hooks/queries';
+import { useMe, useTransactions, useMoney } from '../hooks/queries';
 import { searchTermAtom } from '../lib/atoms';
-import { formatMoney, monthSummary } from '../lib/summary';
+import { monthSummary } from '../lib/summary';
 import tw from '../lib/tw';
 
 export default function Details() {
+  const money = useMoney();
   const { data: me } = useMe();
   const { data: transactions = [] } = useTransactions();
   const term = useAtomValue(searchTermAtom).trim().toLowerCase();
@@ -26,7 +27,7 @@ export default function Details() {
 
       <View style={tw`flex-row justify-between items-center px-5 mb-4`}>
         <Text style={tw`text-sm font-semi text-muted`}>Left this month</Text>
-        <Text style={tw`text-base font-heavy text-ink`}>{formatMoney(remaining)}</Text>
+        <Text style={tw`text-base font-heavy text-ink`}>{money(remaining)}</Text>
       </View>
 
       <SearchBar />

@@ -18,6 +18,10 @@ On a phone, open the `preview` channel of [@jayjunn/humble-bank](https://expo.de
 - **Spending and income** with categories, editing, swipe-to-delete and search
 - **Statistics**: spending by category (donut) and the last six months against your budget (bars)
 - **Accounts**: sign up / log in with JWT; every user only sees their own data
+- **Gemini auto-categories**: while you type a description, Gemini picks the category (structured output, fixed enum)
+- **Gmail receipts**: connect Gmail (read-only OAuth) and receipts, payment confirmations and card approval emails
+  become transactions automatically; Gemini extracts merchant, amount, currency, date and category
+- **Currencies**: KRW, GBP, USD, EUR, JPY
 - **Works offline**: the cache is persisted, and changes made offline are queued and sent when the connection is back, even after the app was closed
 - **Optimistic UI**: adding, editing and deleting update the screen instantly and roll back if the server rejects the change
 - **Motion**: spring press feedback, staggered list entrances and layout transitions, count-up balance, animated budget bar, charts that draw in, haptics on save and delete
@@ -34,6 +38,7 @@ On a phone, open the `preview` channel of [@jayjunn/humble-bank](https://expo.de
 | Charts | Hand-built with react-native-svg, animated with Reanimated 4 |
 | UI | Inter, expo-linear-gradient, expo-haptics |
 | API | Node, Express 5, Mongoose 9, MongoDB, JWT, bcrypt |
+| AI / integrations | Gemini API (structured output), Gmail API + Google OAuth (tokens encrypted with AES-256-GCM) |
 | Tests | Jest, React Native Testing Library, Supertest, mongodb-memory-server |
 | CI / hosting | GitHub Actions, Render (API), MongoDB Atlas, Vercel (web), EAS Update (app) |
 
@@ -91,7 +96,7 @@ cd client && npm run lint && npm run typecheck && npm test
 
 | Part | Where | Notes |
 |---|---|---|
-| API | Render | build `cd server && npm install`, start `cd server && npm start`; env `MONGO_URL`, `JWT_SECRET` |
+| API | Render | build `cd server && npm install`, start `cd server && npm start`; env `MONGO_URL`, `JWT_SECRET`, `GEMINI_API_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (optional `GEMINI_MODEL`, `GOOGLE_REDIRECT_URI`, `APP_URL`) |
 | Database | MongoDB Atlas | the demo account is created on first start if it doesn't exist |
 | Web | Vercel | root `client`, settings in `client/vercel.json` |
 | App | EAS Update | `npx eas-cli@latest init`, `npx eas-cli@latest update:configure`, then `npx eas-cli@latest update --channel preview` |

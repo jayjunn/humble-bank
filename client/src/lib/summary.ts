@@ -3,8 +3,18 @@ import type { Transaction } from './types';
 import { SPEND_CATEGORIES } from './categories';
 
 export const formatDate = (date: string | Date) => dayjs(date).format('D.M.YYYY');
-const gbp = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
-export const formatMoney = (n: number) => gbp.format(n);
+const formatters = new Map<string, Intl.NumberFormat>();
+const formatter = (currency: string) => {
+  if (!formatters.has(currency)) {
+    formatters.set(currency, new Intl.NumberFormat(currency === 'KRW' ? 'ko-KR' : 'en-GB', { style: 'currency', currency }));
+  }
+  return formatters.get(currency)!;
+};
+
+export const formatMoney = (n: number, currency = 'GBP') => formatter(currency).format(n);
+
+export const currencySymbol = (currency: string) =>
+  formatter(currency).formatToParts(0).find((p) => p.type === 'currency')?.value ?? currency;
 
 const inMonth = (t: Transaction, month: dayjs.Dayjs) => dayjs(t.created).isSame(month, 'month');
 

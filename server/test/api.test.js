@@ -4,6 +4,9 @@ const assert = require('node:assert/strict');
 const request = require('supertest');
 const mongoose = require('mongoose');
 const app = require('../src/app');
+const User = require('../src/models/User');
+const Transaction = require('../src/models/Transaction');
+const { encrypt } = require('../src/lib/crypto');
 
 let mongo;
 
@@ -17,7 +20,27 @@ before(async () => {
   await mongoose.connect(url, { dbName: `humble-bank-test-${process.pid}` });
 });
 
-afterEach(() => mongoose.connection.db.dropDatabase());
+const realFetch = global.fetch;
+afterEach(async () => {
+  global.fetch = realFetch;
+  await mongoose.connection.db.dropDatabase();
+});
+
+// Replaces fetch with canned Google / Gemini responses, matched by URL.
+const mockFetch = (routes) => {
+  global.fetch = async (url, init = {}) => {
+    const route = routes.find(([match]) => String(url).includes(match));
+    if (!route) throw new Error(`Unexpected fetch ${url}`);
+    const body = await route[1](String(url), init);
+    return { ok: true, status: 200, json: async () => body, text: async () => JSON.stringify(body) };
+  };
+};
+const geminiReply = (obj) => ({ candidates: [{ content: { parts: [{ text: JSON.stringify(obj) }] } }] });
+const plainEmail = (text, subject = 'Receipt') => ({
+  id: 'x',
+  internalDate: String(Date.parse('2026-12-10')),
+  payload: { mimeType: 'text/plain', headers: [{ name: 'Subject', value: subject }], body: { data: Buffer.from(text).toString('base64url') } },
+});
 
 after(async () => {
   await mongoose.disconnect();
@@ -82,5 +105,108 @@ describe('transactions', () => {
     const mine = await request(app).post('/transactions').set(jun).send({ amount: -5, description: 'Coffee' });
     assert.deepEqual((await request(app).get('/transactions').set(other)).body, []);
     assert.equal((await request(app).delete(`/transactions/${mine.body._id}`).set(other)).status, 404);
+  });
+});
+
+describe('currency', () => {
+  it('defaults to GBP and accepts supported currencies only', async () => {
+    const auth = await signup();
+    assert.equal((await request(app).get('/me').set(auth)).body.currency, 'GBP');
+    assert.equal((await request(app).put('/me/currency').set(auth).send({ currency: 'KRW' })).body.currency, 'KRW');
+    assert.equal((await request(app).put('/me/currency').set(auth).send({ currency: 'BTC' })).status, 400);
+  });
+});
+
+describe('ai category', () => {
+  it('asks Gemini and only returns a known category', async () => {
+    process.env.GEMINI_API_KEY = 'test';
+    const auth = await signup();
+    let prompt;
+    mockFetch([['generativelanguage', (_, init) => ((prompt = JSON.parse(init.body)), geminiReply({ category: 'cafe' }))]]);
+    const res = await request(app).post('/ai/category').set(auth).send({ description: '스타벅스 라떼' });
+    assert.deepEqual(res.body, { category: 'cafe' });
+    assert.match(prompt.contents[0].parts[0].text, /스타벅스 라떼/);
+    assert.equal(prompt.generationConfig.responseMimeType, 'application/json');
+  });
+});
+
+describe('gmail receipts', () => {
+  const connect = async () => {
+    const auth = await signup();
+    const user = await User.findOne({ email: 'jun@example.com' });
+    user.currency = 'KRW';
+    user.gmail = { refreshToken: encrypt('refresh-token'), email: 'jun@gmail.com', connectedAt: new Date() };
+    await user.save();
+    return { auth, user };
+  };
+
+  const emails = {
+    m1: plainEmail('[신한카드] 승인 5,600원 스타벅스 12/10', '카드 승인 안내'),
+    m2: plainEmail('Your Amazon.com order total $25.00', 'Your order'),
+    m3: plainEmail('Big winter sale, 50% off everything', 'Sale!'),
+  };
+  const extracted = {
+    m1: { isPurchase: true, isRefund: false, merchant: '스타벅스', amount: 5600, currency: 'KRW', date: '2026-12-10', category: 'cafe' },
+    m2: { isPurchase: true, isRefund: false, merchant: 'Amazon', amount: 25, currency: 'USD', date: '2026-12-09', category: 'shopping' },
+    m3: { isPurchase: false, isRefund: false, merchant: '', amount: 0, currency: 'KRW', date: '2026-12-08', category: 'other' },
+  };
+  const gmailRoutes = () => {
+    process.env.GEMINI_API_KEY = 'test';
+    mockFetch([
+      ['oauth2.googleapis.com/token', () => ({ access_token: 'access' })],
+      ['/messages?', () => ({ messages: [{ id: 'm1' }, { id: 'm2' }, { id: 'm3' }] })],
+      ['/messages/', (url) => ({ ...emails[url.match(/messages\/(m\d)/)[1]], id: url.match(/messages\/(m\d)/)[1] })],
+      ['generativelanguage', (_, init) => {
+        const text = JSON.parse(init.body).contents[0].parts[0].text;
+        const id = Object.keys(emails).find((k) => text.includes(emails[k].payload.headers[0].value));
+        return geminiReply(extracted[id]);
+      }],
+    ]);
+  };
+
+  it('imports purchases in the user currency once, and skips the rest', async () => {
+    const { auth } = await connect();
+    gmailRoutes();
+    const first = await request(app).post('/gmail/sync').set(auth);
+    assert.equal(first.status, 200);
+    assert.deepEqual([first.body.scanned, first.body.added, first.body.skippedCurrency], [3, 1, 1]);
+
+    const [t] = (await request(app).get('/transactions').set(auth)).body;
+    assert.deepEqual([t.amount, t.description, t.category, t.source], [-5600, '스타벅스', 'cafe', 'gmail']);
+
+    const again = await request(app).post('/gmail/sync').set(auth);
+    assert.equal(again.body.added, 0);
+    assert.equal(await Transaction.countDocuments(), 1);
+    assert.ok((await request(app).get('/me').set(auth)).body.gmail.lastSyncAt);
+  });
+
+  it('connects through the OAuth callback and stores the token encrypted', async () => {
+    process.env.GOOGLE_CLIENT_ID = 'id';
+    process.env.GOOGLE_CLIENT_SECRET = 'secret';
+    const auth = await signup();
+    const { url } = (await request(app).get('/gmail/connect?redirect=humblebank://settings').set(auth)).body;
+    const state = new URL(url).searchParams.get('state');
+
+    mockFetch([
+      ['oauth2.googleapis.com/token', () => ({ access_token: 'access', refresh_token: 'refresh-token' })],
+      ['/profile', () => ({ emailAddress: 'jun@gmail.com' })],
+    ]);
+    const res = await request(app).get(`/gmail/callback?code=abc&state=${state}`);
+    assert.equal(res.status, 302);
+    assert.equal(res.headers.location, 'humblebank://settings?gmail=connected');
+
+    const user = await User.findOne({ email: 'jun@example.com' });
+    assert.equal(user.gmail.email, 'jun@gmail.com');
+    assert.notEqual(user.gmail.refreshToken, 'refresh-token');
+    assert.deepEqual((await request(app).get('/me').set(auth)).body.gmail, { connected: true, email: 'jun@gmail.com', lastSyncAt: null });
+  });
+
+  it('refuses redirects to other sites', async () => {
+    process.env.GOOGLE_CLIENT_ID = 'id';
+    process.env.GOOGLE_CLIENT_SECRET = 'secret';
+    const auth = await signup();
+    const { url } = (await request(app).get('/gmail/connect?redirect=https://evil.example').set(auth)).body;
+    const { redirect } = require('jsonwebtoken').decode(new URL(url).searchParams.get('state'));
+    assert.equal(redirect, 'https://humble-bank.vercel.app/settings');
   });
 });

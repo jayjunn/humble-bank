@@ -1,7 +1,7 @@
 import axios, { isAxiosError } from 'axios';
 import { store, tokenAtom } from './atoms';
 import { tokenStorage } from './tokenStorage';
-import type { Profile, Transaction, TransactionInput } from './types';
+import type { Currency, Profile, SyncResult, Transaction, TransactionInput } from './types';
 
 // eslint-disable-next-line import/no-named-as-default-member
 export const http = axios.create({
@@ -32,6 +32,11 @@ export const api = {
   login: (email: string, password: string) => data<{ token: string }>(http.post('/auth/login', { email, password })),
   me: () => data<Profile>(http.get('/me')),
   setBudget: (budget: number) => data<Profile>(http.put('/me/budget', { budget })),
+  setCurrency: (currency: Currency) => data<Profile>(http.put('/me/currency', { currency })),
+  suggestCategory: (description: string) => data<{ category: string }>(http.post('/ai/category', { description })),
+  gmailConnectUrl: (redirect: string) => data<{ url: string }>(http.get('/gmail/connect', { params: { redirect } })),
+  gmailSync: () => data<SyncResult & { transactions: Transaction[] }>(http.post('/gmail/sync')),
+  gmailDisconnect: () => http.delete('/gmail').then(() => undefined),
   transactions: () => data<Transaction[]>(http.get('/transactions')),
   createTransaction: (input: TransactionInput) => data<Transaction>(http.post('/transactions', input)),
   updateTransaction: ({ id, ...input }: Partial<TransactionInput> & { id: string }) =>

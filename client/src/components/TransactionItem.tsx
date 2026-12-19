@@ -4,11 +4,11 @@ import Animated, { FadeInDown, FadeOutLeft, LinearTransition, SharedValue, useAn
 import Swipeable, { SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { router } from 'expo-router';
 import { Icon, IconBadge } from './Icon';
-import { useDeleteTransaction } from '../hooks/queries';
+import { useDeleteTransaction, useMoney } from '../hooks/queries';
 import { getCategory } from '../lib/categories';
 import { confirm } from '../lib/confirm';
 import { haptics } from '../lib/haptics';
-import { formatDate, formatMoney } from '../lib/summary';
+import { formatDate } from '../lib/summary';
 import type { Transaction } from '../lib/types';
 import tw from '../lib/tw';
 
@@ -31,6 +31,7 @@ function DeleteAction({ progress, label, onPress }: { progress: SharedValue<numb
 }
 
 export default function TransactionItem({ item, index = 0 }: { item: Transaction; index?: number }) {
+  const money = useMoney();
   const swipeable = useRef<SwipeableMethods>(null);
   const { mutate: remove } = useDeleteTransaction();
   const category = getCategory(item.category);
@@ -59,10 +60,11 @@ export default function TransactionItem({ item, index = 0 }: { item: Transaction
         </Text>
         <Text style={tw`text-xs font-medium text-muted mt-0.5`}>
           {pending ? 'Syncing…' : `${category.label} · ${formatDate(item.created)}`}
+          {item.source === 'gmail' ? '  ·  ✉︎ Gmail' : ''}
         </Text>
       </View>
       <Text style={tw.style('text-[15px] font-heavy', income ? 'text-primary' : 'text-ink')}>
-        {`${income ? '+' : ''}${formatMoney(item.amount)}`}
+        {`${income ? '+' : ''}${money(item.amount)}`}
       </Text>
     </Pressable>
   );

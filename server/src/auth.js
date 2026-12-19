@@ -20,4 +20,4 @@ const requireAuth = (req, res, next) => {
   }
 };
 
-module.exports = { signToken, requireAuth };
+module.exports = { signToken, requireAuth, SECRET };

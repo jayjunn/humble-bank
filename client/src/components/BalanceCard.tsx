@@ -4,12 +4,14 @@ import Animated, { FadeInUp, useAnimatedStyle, useSharedValue, withDelay, withTi
 import { LinearGradient } from 'expo-linear-gradient';
 import { GRADIENT } from './Button';
 import useCountUp from '../hooks/useCountUp';
-import { formatMoney } from '../lib/summary';
+
+import { useMoney } from '../hooks/queries';
 import tw, { glow } from '../lib/tw';
 
 type Props = { remaining: number; spent: number; budget: number; remainingDays: number; perDay: number };
 
 export default function BalanceCard({ remaining, spent, budget, remainingDays, perDay }: Props) {
+  const money = useMoney();
   const shown = useCountUp(remaining);
   const used = budget > 0 ? Math.min(spent / budget, 1) : 0;
   const progress = useSharedValue(0);
@@ -29,22 +31,22 @@ export default function BalanceCard({ remaining, spent, budget, remainingDays, p
         <View style={tw`absolute -right-4 top-20 w-24 h-24 rounded-full bg-white/5`} />
 
         <Text style={tw`text-xs font-semi text-white/70 uppercase tracking-wider`}>Left this month</Text>
-        <Text style={tw`text-[40px] font-black text-white mt-1`} accessibilityLabel={`${formatMoney(remaining)} left this month`}>
-          {formatMoney(shown)}
+        <Text style={tw`text-[40px] font-black text-white mt-1`} accessibilityLabel={`${money(remaining)} left this month`}>
+          {money(shown)}
         </Text>
 
         <View style={tw`h-2 rounded-full bg-white/20 mt-5 overflow-hidden`}>
           <Animated.View style={[tw.style('h-full rounded-full', over ? 'bg-red-300' : 'bg-white'), bar]} />
         </View>
         <View style={tw`flex-row justify-between mt-2`}>
-          <Text style={tw`text-xs font-semi text-white/80`}>{`${formatMoney(spent)} spent`}</Text>
-          <Text style={tw`text-xs font-semi text-white/80`}>{`of ${formatMoney(budget)}`}</Text>
+          <Text style={tw`text-xs font-semi text-white/80`}>{`${money(spent)} spent`}</Text>
+          <Text style={tw`text-xs font-semi text-white/80`}>{`of ${money(budget)}`}</Text>
         </View>
 
         <View style={tw`flex-row mt-5 pt-4 border-t border-white/15`}>
           <View style={tw`flex-1`}>
             <Text style={tw`text-[11px] font-semi text-white/60 uppercase`}>Per day</Text>
-            <Text style={tw`text-base font-heavy text-white mt-0.5`}>{formatMoney(Math.max(perDay, 0))}</Text>
+            <Text style={tw`text-base font-heavy text-white mt-0.5`}>{money(Math.max(perDay, 0))}</Text>
           </View>
           <View style={tw`flex-1 items-end`}>
             <Text style={tw`text-[11px] font-semi text-white/60 uppercase`}>Days left</Text>

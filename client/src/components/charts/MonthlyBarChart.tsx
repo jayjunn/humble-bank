@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedProps, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import Svg, { Line, Path, Rect, Text as SvgText } from 'react-native-svg';
-import { formatMoney } from '../../lib/summary';
+
+import { useMoney } from '../../hooks/queries';
 import tw from '../../lib/tw';
 
 type Bar = { key: string; label: string; total: number };
@@ -36,6 +37,7 @@ function GrowingBar({ x, y, w, index, active }: BarProps) {
 }
 
 export default function MonthlyBarChart({ data, budget }: { data: Bar[]; budget: number | null }) {
+  const money = useMoney();
   const [selected, setSelected] = useState(data.length - 1);
   const max = Math.max(...data.map((d) => d.total), budget ?? 0, 1);
   const y = (v: number) => BASE - (v / max) * (BASE - TOP);
@@ -49,12 +51,12 @@ export default function MonthlyBarChart({ data, budget }: { data: Bar[]; budget:
       <View style={tw`self-stretch flex-row items-end justify-between mb-4 px-1`}>
         <View>
           <Text style={tw`text-xs font-semi text-muted`}>{current.label}</Text>
-          <Text style={tw`text-2xl font-black text-ink`}>{formatMoney(current.total)}</Text>
+          <Text style={tw`text-2xl font-black text-ink`}>{money(current.total)}</Text>
         </View>
         {budget ? (
           <View style={tw.style('px-2.5 py-1 rounded-full', overBudget ? 'bg-red-100' : 'bg-primary-soft')}>
             <Text style={tw.style('text-xs font-heavy', overBudget ? 'text-danger' : 'text-primary')}>
-              {overBudget ? `${formatMoney(current.total - budget)} over` : `${Math.round((current.total / budget) * 100)}% of budget`}
+              {overBudget ? `${money(current.total - budget)} over` : `${Math.round((current.total / budget) * 100)}% of budget`}
             </Text>
           </View>
         ) : null}

@@ -3,7 +3,7 @@ import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persi
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import { api } from './api';
-import type { Profile, Transaction, TransactionInput } from './types';
+import type { Currency, Profile, Transaction, TransactionInput } from './types';
 
 export const keys = {
   me: ['me'] as const,
@@ -63,4 +63,21 @@ queryClient.setMutationDefaults(['me', 'budget'], {
     queryClient.setQueryData<Profile>(keys.me, (me) => me && { ...me, budget });
   },
   onSettled: () => queryClient.invalidateQueries({ queryKey: keys.me }),
+});
+
+queryClient.setMutationDefaults(['me', 'currency'], {
+  mutationFn: api.setCurrency,
+  onMutate: (currency: Currency) => {
+    queryClient.setQueryData<Profile>(keys.me, (me) => me && { ...me, currency });
+  },
+  onSettled: () => queryClient.invalidateQueries({ queryKey: keys.me }),
+});
+
+// Gmail receipt import. Registered here so a sync paused offline can be resumed after a restart.
+queryClient.setMutationDefaults(['gmail', 'sync'], {
+  mutationFn: api.gmailSync,
+  onSettled: () => {
+    queryClient.invalidateQueries({ queryKey: keys.transactions });
+    queryClient.invalidateQueries({ queryKey: keys.me });
+  },
 });

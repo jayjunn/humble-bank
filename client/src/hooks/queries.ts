@@ -3,7 +3,8 @@ import { useAtomValue } from 'jotai';
 import { api } from '../lib/api';
 import { tokenAtom } from '../lib/atoms';
 import { keys } from '../lib/queryClient';
-import type { Profile, Transaction, TransactionInput } from '../lib/types';
+import { formatMoney } from '../lib/summary';
+import type { Currency, Profile, Transaction, TransactionInput } from '../lib/types';
 
 export const useMe = () => {
   const token = useAtomValue(tokenAtom);
@@ -21,3 +22,10 @@ export const useUpdateTransaction = () =>
   useMutation<Transaction, Error, Partial<TransactionInput> & { id: string }>({ mutationKey: ['transactions', 'update'] });
 export const useDeleteTransaction = () => useMutation<void, Error, string>({ mutationKey: ['transactions', 'delete'] });
 export const useSetBudget = () => useMutation<Profile, Error, number>({ mutationKey: ['me', 'budget'] });
+export const useSetCurrency = () => useMutation<Profile, Error, Currency>({ mutationKey: ['me', 'currency'] });
+
+// Formats amounts in the signed-in user's currency.
+export const useMoney = () => {
+  const currency = useMe().data?.currency ?? 'GBP';
+  return (n: number) => formatMoney(n, currency);
+};

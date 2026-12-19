@@ -3,7 +3,8 @@ import { Pressable, Text, View } from 'react-native';
 import Animated, { Easing, SharedValue, useAnimatedProps, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, G } from 'react-native-svg';
 import useCountUp from '../../hooks/useCountUp';
-import { formatMoney } from '../../lib/summary';
+
+import { useMoney } from '../../hooks/queries';
 import tw from '../../lib/tw';
 
 type Slice = { id: string; label: string; color: string; total: number };
@@ -41,6 +42,7 @@ function Arc({ color, dash, offset, dimmed, progress, onPress }: ArcProps) {
 }
 
 export default function DonutChart({ data }: { data: Slice[] }) {
+  const money = useMoney();
   const [selected, setSelected] = useState<string | null>(null);
   const progress = useSharedValue(0);
   const total = data.reduce((s, d) => s + d.total, 0);
@@ -56,7 +58,7 @@ export default function DonutChart({ data }: { data: Slice[] }) {
 
   return (
     <View style={tw`items-center`}>
-      <View accessibilityRole="image" accessibilityLabel={`Spending by category, total ${formatMoney(total)}`}>
+      <View accessibilityRole="image" accessibilityLabel={`Spending by category, total ${money(total)}`}>
         <Svg width={SIZE} height={SIZE}>
           <G rotation={-90} origin={`${SIZE / 2}, ${SIZE / 2}`}>
             <Circle cx={SIZE / 2} cy={SIZE / 2} r={R} fill="none" stroke={tw.color('chip')} strokeWidth={STROKE} />
@@ -75,7 +77,7 @@ export default function DonutChart({ data }: { data: Slice[] }) {
         </Svg>
         <View style={tw`absolute inset-0 items-center justify-center`} pointerEvents="none">
           <Text style={tw`text-xs font-semi text-muted`}>{active ? active.label : 'Spent'}</Text>
-          <Text style={tw`text-2xl font-black text-ink mt-0.5`}>{formatMoney(centre)}</Text>
+          <Text style={tw`text-2xl font-black text-ink mt-0.5`}>{money(centre)}</Text>
         </View>
       </View>
 
@@ -86,12 +88,12 @@ export default function DonutChart({ data }: { data: Slice[] }) {
             key={d.id}
             onPress={() => toggle(d.id)}
             accessibilityRole="button"
-            accessibilityLabel={`${d.label} ${formatMoney(d.total)}`}
+            accessibilityLabel={`${d.label} ${money(d.total)}`}
             style={tw.style('flex-row items-center py-2.5 px-3 rounded-xl', selected === d.id && 'bg-chip')}
           >
             <View style={[tw`w-2.5 h-2.5 rounded-full mr-3`, { backgroundColor: d.color }]} />
             <Text style={tw`flex-1 text-sm font-semi text-ink`}>{d.label}</Text>
-            <Text style={tw`text-sm font-heavy text-ink`}>{formatMoney(d.total)}</Text>
+            <Text style={tw`text-sm font-heavy text-ink`}>{money(d.total)}</Text>
             <Text style={tw`text-xs font-semi text-muted w-12 text-right`}>{`${Math.round((d.total / total) * 100)}%`}</Text>
           </Pressable>
         ))}

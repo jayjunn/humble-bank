@@ -7,6 +7,14 @@ const transactionSchema = new Schema({
   description: { type: String, required: true, trim: true },
   category: { type: String, default: 'other' },
   created: { type: Date, default: Date.now },
+  source: { type: String, enum: ['manual', 'gmail'], default: 'manual' },
+  externalId: String, // Gmail message id for imported receipts
 });
+
+// Each email is imported at most once per user.
+transactionSchema.index(
+  { user: 1, externalId: 1 },
+  { unique: true, partialFilterExpression: { externalId: { $type: 'string' } } }
+);
 
 module.exports = model('Transaction', transactionSchema);

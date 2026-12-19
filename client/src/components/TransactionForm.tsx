@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated';
 import { router } from 'expo-router';
 import Button from './Button';
 import Header from './Header';
@@ -9,7 +9,10 @@ import Field, { AmountInput } from './Field';
 import DatePickerField from './DatePickerField';
 import CategoryPicker from './CategoryPicker';
 import SuccessOverlay from './SuccessOverlay';
-import type { CategoryId } from '../lib/categories';
+import { SPEND_CATEGORIES, type CategoryId } from '../lib/categories';
+import { api } from '../lib/api';
+import { useMe } from '../hooks/queries';
+import { currencySymbol } from '../lib/summary';
 import type { TransactionInput } from '../lib/types';
 import { notify } from '../lib/confirm';
 import { haptics } from '../lib/haptics';
@@ -30,6 +33,30 @@ export default function TransactionForm({ title, isSpending, initial, onSubmit, 
   const [category, setCategory] = useState<CategoryId>(initial?.category ?? (isSpending ? 'food' : 'income'));
   const [date, setDate] = useState(initial ? new Date(initial.created) : new Date());
   const [success, setSuccess] = useState(false);
+  // Gemini suggests a category while the user types, until they pick one themselves.
+  const [picked, setPicked] = useState(!!initial);
+  const [suggested, setSuggested] = useState(false);
+  const currency = useMe().data?.currency ?? 'GBP';
+
+  useEffect(() => {
+    const text = description.trim();
+    if (!isSpending || picked || text.length < 2) return;
+    let stale = false;
+    const timer = setTimeout(() => {
+      api
+        .suggestCategory(text)
+        .then(({ category: c }) => {
+          if (stale || !SPEND_CATEGORIES.some((s) => s.id === c)) return;
+          setCategory(c as CategoryId);
+          setSuggested(true);
+        })
+        .catch(() => {}); // AI is optional: keep the manual picker if it's unavailable
+    }, 600);
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
+  }, [description, isSpending, picked]);
 
   const save = () => {
     const value = Number(amount);
@@ -57,6 +84,7 @@ export default function TransactionForm({ title, isSpending, initial, onSubmit, 
               label={isSpending ? 'How much did you spend?' : 'How much do you want to put in?'}
               value={amount}
               onChangeText={setAmount}
+              symbol={currencySymbol(currency)}
             />
           </Animated.View>
           <Animated.View entering={FadeInDown.delay(60).springify().damping(16)}>
@@ -69,7 +97,18 @@ export default function TransactionForm({ title, isSpending, initial, onSubmit, 
           </Animated.View>
           {isSpending && (
             <Animated.View entering={FadeInDown.delay(120).springify().damping(16)}>
-              <CategoryPicker value={category} onChange={setCategory} />
+              {suggested && !picked && (
+                <Animated.View entering={FadeIn} exiting={FadeOut} style={tw`self-center max-w-[320px] w-full -mb-1`}>
+                  <Text style={tw`text-[11px] font-heavy text-primary text-right`}>✨ Suggested by Gemini</Text>
+                </Animated.View>
+              )}
+              <CategoryPicker
+                value={category}
+                onChange={(c) => {
+                  setPicked(true);
+                  setCategory(c);
+                }}
+              />
             </Animated.View>
           )}
           <Animated.View entering={FadeInDown.delay(180).springify().damping(16)}>

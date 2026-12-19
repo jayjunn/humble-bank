@@ -8,6 +8,7 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { Provider as JotaiProvider } from 'jotai';
 import OfflineBanner from '../components/OfflineBanner';
+import Toast from '../components/Toast';
 import { persister, queryClient } from '../lib/queryClient';
 import { store, tokenAtom } from '../lib/atoms';
 import { tokenStorage } from '../lib/tokenStorage';
@@ -26,6 +27,7 @@ function Shell() {
         <Stack.Screen name="login" options={{ animation: 'fade' }} />
         <Stack.Screen name="home" options={{ animation: 'fade' }} />
       </Stack>
+      <Toast />
       <View style={{ paddingBottom: insets.bottom }}>
         <OfflineBanner />
       </View>

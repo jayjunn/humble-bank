@@ -74,7 +74,7 @@ describe('auth', () => {
 describe('budget', () => {
   it('starts empty and can be set', async () => {
     const auth = await signup();
-    assert.deepEqual((await request(app).get('/me').set(auth)).body, { email: 'jun@example.com', budget: null });
+    assert.deepEqual((await request(app).get('/me').set(auth)).body, { email: 'jun@example.com', budget: null, currency: 'GBP', gmail: { connected: false } });
     assert.equal((await request(app).put('/me/budget').set(auth).send({ budget: 500 })).body.budget, 500);
     assert.equal((await request(app).put('/me/budget').set(auth).send({ budget: -1 })).status, 400);
   });

@@ -27,12 +27,14 @@ export default function CategoryPicker({ value, onChange }: Props) {
                 onChange(c.id);
               }}
               style={tw.style(
-                'w-[74px] items-center py-2.5 rounded-2xl border',
-                selected ? 'bg-primary-soft border-primary' : 'bg-surface border-line'
+                'w-[74px] items-center py-2 rounded-xl border',
+                selected ? 'bg-primary border-accent' : 'bg-surface border-line'
               )}
             >
-              <IconBadge name={c.icon} color={c.color} size={34} />
-              <Text style={tw.style('text-[11px] mt-1.5', selected ? 'font-heavy text-primary' : 'font-semi text-body')}>{c.label}</Text>
+              <IconBadge name={c.icon} color={selected ? '#DFC9A1' : c.color} size={26} />
+              <Text style={tw.style('text-[9.5px] mt-1', selected ? 'font-semi text-[#FAF9F7]' : 'font-medium text-body')}>
+                {c.label}
+              </Text>
             </PressableScale>
           );
         })}

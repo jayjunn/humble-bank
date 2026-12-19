@@ -3,21 +3,21 @@ import { create } from 'twrnc';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const tw = create(require('../../tailwind.config.js'));
 
-// Soft, wide shadow used on every card.
+// Subtle, refined shadow used on elevated surfaces.
 export const shadow = {
-  shadowColor: '#3A1C7A',
-  shadowOffset: { width: 0, height: 8 },
-  shadowOpacity: 0.08,
-  shadowRadius: 24,
-  elevation: 3,
+  shadowColor: '#2B1945',
+  shadowOffset: { width: 0, height: 4 },
+  shadowOpacity: 0.05,
+  shadowRadius: 12,
+  elevation: 2,
 };
 
 export const glow = {
-  shadowColor: '#7B2FF7',
-  shadowOffset: { width: 0, height: 14 },
-  shadowOpacity: 0.35,
-  shadowRadius: 28,
-  elevation: 8,
+  shadowColor: '#2B1945',
+  shadowOffset: { width: 0, height: 10 },
+  shadowOpacity: 0.2,
+  shadowRadius: 20,
+  elevation: 6,
 };
 
 export default tw;

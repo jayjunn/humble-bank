@@ -24,33 +24,52 @@ export default function BalanceCard({ remaining, spent, budget, remainingDays, p
   const over = remaining < 0;
 
   return (
-    <Animated.View entering={FadeInUp.springify().damping(16)} style={[tw`mx-5 rounded-3xl`, glow]}>
-      <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={tw`rounded-3xl p-6 overflow-hidden`}>
-        {/* Decorative rings */}
-        <View style={tw`absolute -right-12 -top-12 w-44 h-44 rounded-full border-[18px] border-white/10`} />
-        <View style={tw`absolute -right-4 top-20 w-24 h-24 rounded-full bg-white/5`} />
+    <Animated.View entering={FadeInUp.springify().damping(16)} style={[tw`mx-5 rounded-2xl`, glow]}>
+      <LinearGradient
+        colors={GRADIENT}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[
+          tw`rounded-2xl px-4 py-4 overflow-hidden`,
+          { borderWidth: 1, borderColor: 'rgba(197, 164, 109, 0.30)' },
+        ]}
+      >
+        {/* Subtle decorative rings */}
+        <View
+          style={[
+            tw`absolute -right-10 -top-10 w-32 h-32 rounded-full`,
+            { borderWidth: 1, borderColor: 'rgba(197, 164, 109, 0.18)', backgroundColor: 'rgba(197, 164, 109, 0.05)' },
+          ]}
+        />
+        <View style={tw`absolute -left-10 -bottom-14 w-36 h-36 rounded-full bg-white/[0.03]`} />
 
-        <Text style={tw`text-xs font-semi text-white/70 uppercase tracking-wider`}>Left this month</Text>
-        <Text style={tw`text-[40px] font-black text-white mt-1`} accessibilityLabel={`${money(remaining)} left this month`}>
+        <View style={tw`flex-row items-center justify-between`}>
+          <Text style={tw`text-[9px] font-semi text-accent-soft uppercase tracking-[1.4px]`}>Left this month</Text>
+          <View style={tw`w-1.5 h-1.5 rounded-full bg-accent`} />
+        </View>
+        <Text
+          style={tw`text-[26px] font-semi text-white mt-1 tracking-tight`}
+          accessibilityLabel={`${money(remaining)} left this month`}
+        >
           {money(shown)}
         </Text>
 
-        <View style={tw`h-2 rounded-full bg-white/20 mt-5 overflow-hidden`}>
-          <Animated.View style={[tw.style('h-full rounded-full', over ? 'bg-red-300' : 'bg-white'), bar]} />
+        <View style={tw`h-[3px] rounded-full bg-white/15 mt-3.5 overflow-hidden`}>
+          <Animated.View style={[tw.style('h-full rounded-full', over ? 'bg-red-300' : 'bg-accent'), bar]} />
         </View>
-        <View style={tw`flex-row justify-between mt-2`}>
-          <Text style={tw`text-xs font-semi text-white/80`}>{`${money(spent)} spent`}</Text>
-          <Text style={tw`text-xs font-semi text-white/80`}>{`of ${money(budget)}`}</Text>
+        <View style={tw`flex-row justify-between mt-1.5`}>
+          <Text style={tw`text-[10px] font-medium text-white/75`}>{`${money(spent)} spent`}</Text>
+          <Text style={tw`text-[10px] font-medium text-white/75`}>{`of ${money(budget)}`}</Text>
         </View>
 
-        <View style={tw`flex-row mt-5 pt-4 border-t border-white/15`}>
+        <View style={[tw`flex-row mt-3 pt-2.5`, { borderTopWidth: 1, borderTopColor: 'rgba(197, 164, 109, 0.18)' }]}>
           <View style={tw`flex-1`}>
-            <Text style={tw`text-[11px] font-semi text-white/60 uppercase`}>Per day</Text>
-            <Text style={tw`text-base font-heavy text-white mt-0.5`}>{money(Math.max(perDay, 0))}</Text>
+            <Text style={tw`text-[8.5px] font-semi text-accent-soft/85 uppercase tracking-[1.1px]`}>Per day</Text>
+            <Text style={tw`text-[12px] font-semi text-white mt-0.5`}>{money(Math.max(perDay, 0))}</Text>
           </View>
           <View style={tw`flex-1 items-end`}>
-            <Text style={tw`text-[11px] font-semi text-white/60 uppercase`}>Days left</Text>
-            <Text style={tw`text-base font-heavy text-white mt-0.5`}>{remainingDays}</Text>
+            <Text style={tw`text-[8.5px] font-semi text-accent-soft/85 uppercase tracking-[1.1px]`}>Days left</Text>
+            <Text style={tw`text-[12px] font-semi text-white mt-0.5`}>{remainingDays}</Text>
           </View>
         </View>
       </LinearGradient>

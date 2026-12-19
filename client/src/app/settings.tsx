@@ -26,12 +26,12 @@ function GmailCard() {
   const gmail = me?.gmail;
 
   return (
-    <View style={[tw`mx-5 mb-6 p-5 bg-surface rounded-3xl`, shadow]}>
-      <View style={tw`flex-row items-center mb-4`}>
-        <IconBadge name="mail" color="#E5484D" />
-        <View style={tw`flex-1 ml-3`}>
-          <Text style={tw`text-base font-heavy text-ink`}>Gmail receipts</Text>
-          <Text style={tw`text-xs font-medium text-muted mt-0.5`}>
+    <View style={[tw`mx-5 mb-4 p-4 bg-surface border border-line rounded-2xl`, shadow]}>
+      <View style={tw`flex-row items-center mb-3`}>
+        <IconBadge name="mail" color="#8C5258" size={30} />
+        <View style={tw`flex-1 ml-2.5`}>
+          <Text style={tw`text-[12.5px] font-semi text-ink`}>Gmail receipts</Text>
+          <Text style={tw`text-[10px] font-medium text-muted mt-0.5`}>
             {gmail?.connected ? gmail.email : 'Import receipts and card alerts automatically'}
           </Text>
         </View>
@@ -100,12 +100,27 @@ export default function Settings() {
       <Header title="Settings" left={{ icon: 'left', label: 'Back', onPress: () => (router.canGoBack() ? router.back() : router.replace('/home')) }} />
 
       <ScrollView contentContainerStyle={tw`pb-12`} keyboardShouldPersistTaps="handled">
-        <Animated.View entering={FadeInDown.springify().damping(16)} style={[tw`mx-5 mb-6 rounded-3xl rounded-tl-[60px]`, glow]}>
-          <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={tw`rounded-3xl p-6 rounded-tl-[60px] overflow-hidden`}>
-            <View style={tw`absolute -right-10 -bottom-10 w-36 h-36 rounded-full border-[16px] border-white/10`} />
-            <Text style={tw`text-xs font-semi text-white/70 uppercase tracking-wider`}>Monthly budget goal</Text>
-            <Text style={tw`text-[34px] font-black text-white mt-1`}>{me?.budget != null ? money(me.budget) : '–'}</Text>
-            <Text style={tw`text-xs font-medium text-white/70 mt-3`}>{me?.email}</Text>
+        <Animated.View entering={FadeInDown.springify().damping(16)} style={[tw`mx-5 mb-5 rounded-2xl`, glow]}>
+          <LinearGradient
+            colors={GRADIENT}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[
+              tw`rounded-2xl p-5 overflow-hidden`,
+              { borderWidth: 1, borderColor: 'rgba(197, 164, 109, 0.30)' },
+            ]}
+          >
+            <View
+              style={[
+                tw`absolute -right-10 -bottom-10 w-32 h-32 rounded-full`,
+                { borderWidth: 1, borderColor: 'rgba(197, 164, 109, 0.18)', backgroundColor: 'rgba(197, 164, 109, 0.05)' },
+              ]}
+            />
+            <Text style={tw`text-[9px] font-semi text-accent-soft uppercase tracking-[1.4px]`}>Monthly budget goal</Text>
+            <Text style={tw`text-[26px] font-semi text-white mt-1 tracking-tight`}>
+              {me?.budget != null ? money(me.budget) : '–'}
+            </Text>
+            <Text style={tw`text-[10.5px] font-medium text-white/65 mt-2.5`}>{me?.email}</Text>
           </LinearGradient>
         </Animated.View>
 

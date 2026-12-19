@@ -11,8 +11,8 @@ type Slice = { id: string; label: string; color: string; total: number };
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
-const SIZE = 200;
-const STROKE = 24;
+const SIZE = 160;
+const STROKE = 14;
 const R = (SIZE - STROKE) / 2;
 const C = 2 * Math.PI * R;
 const GAP = 3; // surface gap between segments
@@ -76,25 +76,25 @@ export default function DonutChart({ data }: { data: Slice[] }) {
           </G>
         </Svg>
         <View style={tw`absolute inset-0 items-center justify-center`} pointerEvents="none">
-          <Text style={tw`text-xs font-semi text-muted`}>{active ? active.label : 'Spent'}</Text>
-          <Text style={tw`text-2xl font-black text-ink mt-0.5`}>{money(centre)}</Text>
+          <Text style={tw`text-[9px] font-semi text-muted uppercase tracking-[1.2px]`}>{active ? active.label : 'Spent'}</Text>
+          <Text style={tw`text-[17px] font-semi text-ink mt-0.5`}>{money(centre)}</Text>
         </View>
       </View>
 
       {/* Legend doubles as the table view: label, amount and share for every slice. */}
-      <View style={tw`self-stretch mt-6`}>
+      <View style={tw`self-stretch mt-4`}>
         {data.map((d) => (
           <Pressable
             key={d.id}
             onPress={() => toggle(d.id)}
             accessibilityRole="button"
             accessibilityLabel={`${d.label} ${money(d.total)}`}
-            style={tw.style('flex-row items-center py-2.5 px-3 rounded-xl', selected === d.id && 'bg-chip')}
+            style={tw.style('flex-row items-center py-2 px-2.5 rounded-lg', selected === d.id && 'bg-chip')}
           >
-            <View style={[tw`w-2.5 h-2.5 rounded-full mr-3`, { backgroundColor: d.color }]} />
-            <Text style={tw`flex-1 text-sm font-semi text-ink`}>{d.label}</Text>
-            <Text style={tw`text-sm font-heavy text-ink`}>{money(d.total)}</Text>
-            <Text style={tw`text-xs font-semi text-muted w-12 text-right`}>{`${Math.round((d.total / total) * 100)}%`}</Text>
+            <View style={[tw`w-2 h-2 rounded-[2px] mr-2.5`, { backgroundColor: d.color }]} />
+            <Text style={tw`flex-1 text-[11px] font-medium text-ink`}>{d.label}</Text>
+            <Text style={tw`text-[11px] font-semi text-ink`}>{money(d.total)}</Text>
+            <Text style={tw`text-[10px] font-medium text-muted w-10 text-right`}>{`${Math.round((d.total / total) * 100)}%`}</Text>
           </Pressable>
         ))}
       </View>

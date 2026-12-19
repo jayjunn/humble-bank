@@ -48,14 +48,19 @@ export default function MonthlyBarChart({ data, budget }: { data: Bar[]; budget:
 
   return (
     <View style={tw`items-center`}>
-      <View style={tw`self-stretch flex-row items-end justify-between mb-4 px-1`}>
+      <View style={tw`self-stretch flex-row items-end justify-between mb-3 px-1`}>
         <View>
-          <Text style={tw`text-xs font-semi text-muted`}>{current.label}</Text>
-          <Text style={tw`text-2xl font-black text-ink`}>{money(current.total)}</Text>
+          <Text style={tw`text-[10px] font-medium text-muted`}>{current.label}</Text>
+          <Text style={tw`text-[18px] font-semi text-ink`}>{money(current.total)}</Text>
         </View>
         {budget ? (
-          <View style={tw.style('px-2.5 py-1 rounded-full', overBudget ? 'bg-red-100' : 'bg-primary-soft')}>
-            <Text style={tw.style('text-xs font-heavy', overBudget ? 'text-danger' : 'text-primary')}>
+          <View
+            style={[
+              tw.style('px-2.5 py-1 rounded-full', overBudget ? 'bg-red-100' : 'bg-primary-soft'),
+              !overBudget && { borderWidth: 1, borderColor: 'rgba(197, 164, 109, 0.35)' },
+            ]}
+          >
+            <Text style={tw.style('text-[10px] font-semi', overBudget ? 'text-danger' : 'text-primary')}>
               {overBudget ? `${money(current.total - budget)} over` : `${Math.round((current.total / budget) * 100)}% of budget`}
             </Text>
           </View>

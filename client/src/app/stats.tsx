@@ -12,8 +12,8 @@ import { monthlySpending, spendingByCategory } from '../lib/summary';
 import tw, { shadow } from '../lib/tw';
 
 const Card = ({ title, index, children }: { title: string; index: number; children: React.ReactNode }) => (
-  <Animated.View entering={FadeInDown.delay(index * 100).springify().damping(16)} style={[tw`mx-5 mb-5 p-5 bg-surface rounded-3xl`, shadow]}>
-    <Text style={tw`text-base font-heavy text-ink mb-5`}>{title}</Text>
+  <Animated.View entering={FadeInDown.delay(index * 100).springify().damping(16)} style={[tw`mx-5 mb-4 p-4 bg-surface border border-line rounded-2xl`, shadow]}>
+    <Text style={tw`text-[9.5px] font-semi text-muted uppercase tracking-[1.3px] mb-4`}>{title}</Text>
     {children}
   </Animated.View>
 );

@@ -14,8 +14,8 @@ import { monthSummary } from '../lib/summary';
 import tw, { shadow } from '../lib/tw';
 
 const ACTIONS = [
-  { label: 'Add Spend', icon: 'minus', color: '#E5484D', href: '/add-spend' },
-  { label: 'Add Money', icon: 'plus', color: '#7B2FF7', href: '/add-money' },
+  { label: 'Add Spend', icon: 'minus', color: '#8C5258', href: '/add-spend' },
+  { label: 'Add Money', icon: 'plus', color: '#3D6355', href: '/add-money' },
 ] as const;
 
 const greeting = () => {
@@ -56,47 +56,47 @@ export default function Home() {
 
       <BalanceCard {...summary} />
 
-      <Animated.View entering={FadeInDown.delay(120).springify().damping(16)} style={tw`flex-row gap-3 px-5 mt-5`}>
+      <Animated.View entering={FadeInDown.delay(120).springify().damping(16)} style={tw`flex-row gap-2.5 px-5 mt-3.5`}>
         {ACTIONS.map(({ label, icon, color, href }) => (
           <PressableScale
             key={href}
             onPress={() => router.push(href)}
             accessibilityRole="button"
             accessibilityLabel={label}
-            style={[tw`flex-1 flex-row items-center bg-surface rounded-2xl p-3.5`, shadow]}
+            style={[tw`flex-1 flex-row items-center justify-center bg-surface border border-line rounded-xl py-2.5 px-3`, shadow]}
           >
-            <IconBadge name={icon} color={color} size={38} />
-            <Text style={tw`text-sm font-heavy text-ink ml-3`}>{label}</Text>
+            <IconBadge name={icon} color={color} size={24} />
+            <Text style={tw`text-[11px] font-semi text-ink ml-2`}>{label}</Text>
           </PressableScale>
         ))}
       </Animated.View>
 
       {me && !gmail?.connected && (
-        <Animated.View entering={FadeInDown.delay(180).springify().damping(16)} style={tw`px-5 mt-4`}>
+        <Animated.View entering={FadeInDown.delay(180).springify().damping(16)} style={tw`px-5 mt-3`}>
           <PressableScale
             onPress={() => router.push('/settings')}
             accessibilityRole="button"
             accessibilityLabel="Connect Gmail"
-            style={tw`flex-row items-center bg-primary-soft rounded-2xl p-3.5`}
+            style={tw`flex-row items-center bg-surface border border-line rounded-xl px-3 py-2.5`}
           >
-            <IconBadge name="mail" color={tw.color('primary')!} size={38} />
-            <View style={tw`flex-1 ml-3`}>
-              <Text style={tw`text-sm font-heavy text-ink`}>Import receipts from Gmail</Text>
-              <Text style={tw`text-xs font-medium text-body mt-0.5`}>Card alerts and receipts, sorted by Gemini</Text>
+            <IconBadge name="mail" color={tw.color('primary')!} size={28} />
+            <View style={tw`flex-1 ml-2.5`}>
+              <Text style={tw`text-[11.5px] font-semi text-ink`}>Import receipts from Gmail</Text>
+              <Text style={tw`text-[9.5px] font-medium text-muted mt-0.5`}>Card alerts and receipts, sorted by Gemini</Text>
             </View>
-            <Icon name="right" size={14} color={tw.color('primary')} />
+            <Icon name="right" size={12} color={tw.color('accent')} />
           </PressableScale>
         </Animated.View>
       )}
 
-      <View style={tw`mt-7 mb-3 flex-row items-center justify-between px-5`}>
+      <View style={tw`mt-5 mb-2.5 flex-row items-center justify-between px-5`}>
         <View style={tw`flex-row items-center gap-2`}>
-          <Text style={tw`text-base font-heavy text-ink`}>Recent activity</Text>
-          {sync.isPending && <Text style={tw`text-[11px] font-semi text-muted`}>Checking Gmail…</Text>}
+          <Text style={tw`text-[9.5px] font-semi text-body uppercase tracking-[1.3px]`}>Recent activity</Text>
+          {sync.isPending && <Text style={tw`text-[9.5px] font-medium text-muted`}>Checking Gmail…</Text>}
         </View>
-        <PressableScale onPress={() => router.push('/details')} accessibilityRole="button" accessibilityLabel="All transactions" hitSlop={12} style={tw`flex-row items-center gap-1`}>
-          <Text style={tw`text-xs font-heavy text-primary`}>See all</Text>
-          <Icon name="right" size={12} color={tw.color('primary')} />
+        <PressableScale onPress={() => router.push('/details')} accessibilityRole="button" accessibilityLabel="All transactions" hitSlop={12} style={tw`flex-row items-center gap-0.5`}>
+          <Text style={tw`text-[10.5px] font-semi text-accent`}>See all</Text>
+          <Icon name="right" size={10} color={tw.color('accent')} />
         </PressableScale>
       </View>
     </View>

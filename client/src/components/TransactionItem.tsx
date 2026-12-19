@@ -50,20 +50,24 @@ export default function TransactionItem({ item, index = 0 }: { item: Transaction
       onLongPress={askDelete}
       accessibilityHint={Platform.OS === 'web' ? 'Tap to edit, long-press to delete' : 'Tap to edit, swipe left to delete'}
       style={({ pressed }) =>
-        tw.style('flex-row items-center bg-surface rounded-2xl px-4 py-3', pressed && 'bg-chip', pending && 'opacity-50')
+        tw.style(
+          'flex-row items-center bg-surface border border-line rounded-xl px-3 py-2.5',
+          pressed && 'bg-chip',
+          pending && 'opacity-50'
+        )
       }
     >
-      <IconBadge name={category.icon} color={category.color} />
-      <View style={tw`flex-1 px-3.5`}>
-        <Text style={tw`text-[15px] font-semi text-ink`} numberOfLines={1}>
+      <IconBadge name={category.icon} color={category.color} size={30} />
+      <View style={tw`flex-1 px-2.5`}>
+        <Text style={tw`text-[11.5px] font-semi text-ink`} numberOfLines={1}>
           {item.description}
         </Text>
-        <Text style={tw`text-xs font-medium text-muted mt-0.5`}>
+        <Text style={tw`text-[9.5px] font-medium text-muted mt-0.5`}>
           {pending ? 'Syncing…' : `${category.label} · ${formatDate(item.created)}`}
           {item.source === 'gmail' ? '  ·  ✉︎ Gmail' : item.source === 'capture' ? '  ·  ⚡ Auto' : ''}
         </Text>
       </View>
-      <Text style={tw.style('text-[15px] font-heavy', income ? 'text-primary' : 'text-ink')}>
+      <Text style={tw.style('text-[11.5px] font-semi', income ? 'text-positive' : 'text-ink')}>
         {`${income ? '+' : ''}${money(item.amount)}`}
       </Text>
     </Pressable>
@@ -74,7 +78,7 @@ export default function TransactionItem({ item, index = 0 }: { item: Transaction
       entering={FadeInDown.delay(Math.min(index, 12) * 40).springify().damping(16)}
       exiting={FadeOutLeft.duration(200)}
       layout={LinearTransition.springify().damping(18)}
-      style={tw`px-5 mb-2`}
+      style={tw`px-5 mb-1.5`}
     >
       {/* Swipe to delete on devices. On web the swipe handler blocks touch scrolling,
           so there delete is a long-press or the edit screen. */}

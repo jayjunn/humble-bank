@@ -15,10 +15,10 @@ const ActionButton = ({ icon, onPress, label }: Action) => (
 
 export default function Header({ title, left, right }: Props) {
   return (
-    <View style={tw`w-full flex-row items-center justify-between px-5 pt-2 pb-5`}>
-      <View style={tw`w-11`}>{left && <ActionButton {...left} />}</View>
-      <Text style={tw`text-base font-heavy text-ink`}>{title}</Text>
-      <View style={tw`w-11`}>{right && <ActionButton {...right} />}</View>
+    <View style={tw`w-full flex-row items-center justify-between px-5 pt-2 pb-4`}>
+      <View style={tw`w-9`}>{left && <ActionButton {...left} />}</View>
+      <Text style={tw`text-[12px] font-semi text-ink tracking-wide`}>{title}</Text>
+      <View style={tw`w-9`}>{right && <ActionButton {...right} />}</View>
     </View>
   );
 }

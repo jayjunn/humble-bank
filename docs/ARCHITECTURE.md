@@ -1,5 +1,7 @@
 # Humble Bank — 아키텍처 및 기술 문서
 
+**한국어** | [English](./ARCHITECTURE.en.md)
+
 ## 1. 시스템 아키텍처
 
 ```mermaid

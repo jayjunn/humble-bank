@@ -1,5 +1,7 @@
 # Humble Bank — 앱 소개
 
+**한국어** | [English](./APP_OVERVIEW.en.md)
+
 **Humble Bank**는 *"이번 달에 아직 얼마나 더 쓸 수 있는지, 그리고 돈이 어디로 흘러갔는지"*를 가장 차분하고 명확하게 보여주는 개인 예산·지출 관리 앱입니다.
 
 - **웹 데모:** [humble-bank.vercel.app](https://humble-bank.vercel.app) (로그인 화면의 **"Try the demo account"**)

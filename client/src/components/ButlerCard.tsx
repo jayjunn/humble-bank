@@ -15,7 +15,7 @@ const MOOD_DOT: Record<ButlerResponse['mood'], string> = {
 
 export default function ButlerCard() {
   const [data, setData] = useState<ButlerResponse | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [unavailable, setUnavailable] = useState(false);
 
   const load = async () => {
@@ -32,7 +32,25 @@ export default function ButlerCard() {
   };
 
   useEffect(() => {
-    load();
+    let cancelled = false;
+    api
+      .aiButler()
+      .then((res) => {
+        if (cancelled) return;
+        setData(res);
+        setUnavailable(false);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setUnavailable(true);
+      })
+      .finally(() => {
+        if (cancelled) return;
+        setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   if (unavailable && !data) return null;

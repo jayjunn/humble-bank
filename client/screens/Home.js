@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
+import { API_URL } from '../src/api';
 import {
   StyleSheet,
   Text,
   View,
-  SafeAreaView,
   TouchableOpacity,
   FlatList,
   Alert,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Header from '../src/components/Header';
 import HomeMain from '../src/components/home/HomeMain';
 import TransList from '../src/components/TransItem';
@@ -22,22 +23,13 @@ export default function Home({ navigation }) {
   const remainingBalance = initialBalance.account_balance + sum;
   const reducer = (previousValue, currentValue) => previousValue + currentValue;
 
-  useEffect(() => {
-    fetchData();
-    resetRemainBalance();
-    const unsubscribe = navigation.addListener('focus', () => {
-      fetchData();
-    });
-    return unsubscribe;
-  }, [navigation]);
-
   const resetRemainBalance = () => {
     setRemainBalance(initialBalance.account_balance + sum);
   };
 
   const fetchData = async () => {
     try {
-      const res = await fetch(`http://localhost:3001/transaction`);
+      const res = await fetch(`${API_URL}/transaction`);
       const data = await res.json();
       setInitialLoading(sortDate(data));
       setInitialBalance(data[0]);
@@ -56,7 +48,8 @@ export default function Home({ navigation }) {
   };
 
   function sortDate(data) {
-    return data.sort((a, b) => {
+    // sort a copy so data[0] (the initial budget record) is not reordered
+    return [...data].sort((a, b) => {
       if (b.created && a.created) {
         const dateA = new Date(a.created).getTime();
         const dateB = new Date(b.created).getTime();
@@ -64,6 +57,14 @@ export default function Home({ navigation }) {
       }
     });
   }
+
+  useEffect(() => {
+    // 'focus' also fires on the first mount, so this loads the data initially too
+    const unsubscribe = navigation.addListener('focus', () => {
+      fetchData();
+    });
+    return unsubscribe;
+  }, [navigation]);
 
   function goToDetailsScreen() {
     navigation.navigate('TransDetails', {
@@ -113,7 +114,7 @@ export default function Home({ navigation }) {
           text: 'Yes',
           onPress: () => {
             fetch(
-              `http://localhost:3001/transaction/${targetId.id}`,
+              `${API_URL}/transaction/${targetId.id}`,
               deleteItem
             );
             setInitialLoading(
@@ -177,7 +178,7 @@ export default function Home({ navigation }) {
           }}
         >
           <View style={{ alignItems: 'center' }}>
-            <IconButton style={{ paddingLeft: 10 }} name={'tago'} />
+            <IconButton style={{ paddingLeft: 10 }} name={'tag'} />
             <Text style={[font.primary, { paddingTop: 10 }]}>Add Spend</Text>
           </View>
         </TouchableOpacity>
@@ -188,7 +189,7 @@ export default function Home({ navigation }) {
           }}
         >
           <View style={{ alignItems: 'center' }}>
-            <IconButton name={'plussquare'} />
+            <IconButton name={'plus-square'} />
             <Text style={[font.primary, { paddingTop: 10 }]}>Add Money</Text>
           </View>
         </TouchableOpacity>

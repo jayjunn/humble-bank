@@ -1,5 +1,11 @@
 import React, { useState } from 'react';
-import { StyleSheet, SafeAreaView, Text, View } from 'react-native';
+import { API_URL } from '../src/api';
+import {
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Button from '../src/components/Button';
 import Header from '../src/components/Header';
 import MoneyInput from '../src/components/MoneyInput';
@@ -29,7 +35,7 @@ export default function AddSpend({ route, navigation }) {
             account_balance: inputAmount,
           }),
         };
-        await fetch(`http://localhost:3001/transaction/${targetId}`, putItem);
+        await fetch(`${API_URL}/transaction/${targetId}`, putItem);
         setCurrentBudget(inputAmount);
         setCheckIsShowing(true);
         setTimeout(function () {
@@ -49,8 +55,7 @@ export default function AddSpend({ route, navigation }) {
           style={{
             flex: 1,
             position: 'absolute',
-            zIndex: '1',
-            flex: 1,
+            zIndex: 1,
             backgroundColor: 'white',
             paddingVertical: 600,
             paddingHorizontal: 140,

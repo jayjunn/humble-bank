@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
+import { API_URL } from '../src/api';
 import {
   StyleSheet,
-  SafeAreaView,
   Text,
   TouchableOpacity,
   TextInput,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Button from '../src/components/Button';
 import Header from '../src/components/Header';
 import MoneyInput from '../src/components/MoneyInput';
@@ -22,7 +23,6 @@ export default function AddMoney({ navigation }) {
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [inputDate, setInputDate] = useState(moment().format('D.M.YYYY'));
   const [dateForPost, setDateForPost] = useState(new Date());
-  const placeholder = 'click to change the date';
   const [checkIsShowing, setCheckIsShowing] = React.useState(false);
 
   const postSpending = async () => {
@@ -42,7 +42,7 @@ export default function AddMoney({ navigation }) {
             spending: 'true',
           }),
         };
-        await fetch('http://localhost:3001/transaction', addSpending);
+        await fetch(`${API_URL}/transaction`, addSpending);
         setCheckIsShowing(true);
         setTimeout(function () {
           navigation.navigate('Home');
@@ -79,8 +79,7 @@ export default function AddMoney({ navigation }) {
           style={{
             flex: 1,
             position: 'absolute',
-            zIndex: '1',
-            flex: 1,
+            zIndex: 1,
             backgroundColor: 'white',
             paddingVertical: 600,
             paddingHorizontal: 140,
@@ -135,7 +134,6 @@ export default function AddMoney({ navigation }) {
           <View style={styles.lineStyle} />
 
           <DateTimePickerModal
-            headerTextIOS={placeholder}
             isVisible={isDatePickerVisible}
             mode="date"
             onConfirm={handleConfirm}

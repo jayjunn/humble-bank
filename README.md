@@ -1,65 +1,94 @@
-<!-- Heading -->
-
 # Humble Bank 💰
 
-<img src='https://user-images.githubusercontent.com/62832553/138558574-1cfa4497-140f-49bd-8207-f379fcab9773.png' width='900'>
+A budget app that tells you how much you can still spend this month, and where your money went.
 
-Humble Bank is a mobile (iOS) app aimed at helping us track and categorize your transactions to save the their wallet from unexpected or unrecognized expenses.
-<br>
-<br>
+**Live demo:** _add the Vercel URL here_ · tap **"Try the demo account"** on the login screen.
 
-# Getting Started
+<p>
+  <img src="docs/screenshots/login.png" width="200" />
+  <img src="docs/screenshots/home.png" width="200" />
+  <img src="docs/screenshots/add.png" width="200" />
+  <img src="docs/screenshots/stats.png" width="200" />
+</p>
 
-You would need git, Node, npm, to work on the Humble Bank app
-also Follow the instructions supplied below them or on their links to get them up and running before you continue with Installation.
+## Features
 
-- Xcode - Install from App Store.
-- [Cocoapods](https://cocoapods.org/) - a dependency manager for Swift and Objective-C Cocoa projects. sudo gem install cocoapods
-- [Expo XDE](https://expo.dev/) - the Expo development environment. npm install -g exp
+- **Monthly budget**: balance left this month, days to go and an ideal daily budget
+- **Spending and income** with categories, editing, swipe-to-delete and search
+- **Statistics**: spending by category (donut) and the last six months against your budget (bars)
+- **Accounts**: sign up / log in with JWT; every user only sees their own data
+- **Works offline**: the cache is persisted, and changes made offline are queued and sent when the connection is back, even after the app was closed
+- **Optimistic UI**: adding, editing and deleting update the screen instantly and roll back if the server rejects the change
+- iOS, Android and web from one codebase
 
-<br>
+## Tech stack
 
-# Installation
+| | |
+|---|---|
+| App | Expo SDK 58 (React Native 0.88, React 19), Expo Router, TypeScript |
+| Server state | TanStack Query v5 + persist client (AsyncStorage), axios |
+| Client state | Jotai |
+| Styling | Tailwind via [twrnc](https://github.com/jaredh159/tailwind-react-native-classnames) |
+| Charts | Hand-built with react-native-svg |
+| API | Node, Express 5, Mongoose 9, MongoDB, JWT, bcrypt |
+| Tests | Jest, React Native Testing Library, Supertest, mongodb-memory-server |
+| CI / hosting | GitHub Actions, Render (API), MongoDB Atlas, Vercel (web), EAS Update (app) |
 
-1. Clone the repo
+### How offline + optimistic updates work
+
+All mutations are registered with `queryClient.setMutationDefaults` in
+[`client/src/lib/queryClient.ts`](client/src/lib/queryClient.ts). Each one updates the cached list
+in `onMutate`, rolls back in `onError` and refetches in `onSettled`. Because the mutation function
+lives in the defaults rather than in a component, mutations that were paused offline can be
+persisted with the cache and resumed (`resumePausedMutations`) the next time the app starts.
+`onlineManager` is wired to NetInfo, and a banner shows how many changes are waiting to sync.
+
+## Project structure
 
 ```
-git clone https://github.com/jayjunn/humble-bank
-cd humble-bank
+client/                Expo app
+  src/app/             screens (Expo Router)
+  src/components/      UI, charts
+  src/hooks/           React Query hooks, auth
+  src/lib/             api client, query client, summary maths, categories
+  __tests__/           unit + component tests
+server/                Express API
+  src/routes/          auth, me (budget), transactions
+  test/                API integration tests (in-memory MongoDB)
 ```
 
-2. Install dependencies
+## Running locally
 
-```
-npm install
-cd ios
-pod install
-```
+Requirements: Node 20+, and MongoDB running locally (or a `MONGO_URL`).
 
-3. Start the API server (needs MongoDB on `localhost:27017`, or set `MONGO_URL`)
-
-```
+```bash
+# API on http://localhost:3001
 cd server
 npm install
-npm start
-```
+JWT_SECRET=dev npm run dev
+npm run seed            # optional: reset the demo account (demo@humblebank.app / demo1234)
 
-4. Start the client
-
-```
+# App
 cd client
 npm install
-expo start
+cp .env.example .env.local   # points the app at your local API
+npx expo start               # press w for web, or scan the QR code with Expo Go
 ```
 
-<br>
+Without `EXPO_PUBLIC_API_URL` the app talks to the deployed API at `https://humble-bank-api.onrender.com`.
 
-# Tech Stack used for this project
+### Checks
 
-- React Native (Expo) + TypeScript
-- Tailwind CSS ([twrnc](https://github.com/jaredh159/tailwind-react-native-classnames))
-- TanStack React Query + axios
-- Jotai
-- Express
-- Mongo DB
-- Node.js
+```bash
+cd server && npm test
+cd client && npm run lint && npm run typecheck && npm test
+```
+
+## Deployment
+
+| Part | Where | Notes |
+|---|---|---|
+| API | Render | build `cd server && npm install`, start `cd server && npm start`; env `MONGO_URL`, `JWT_SECRET` |
+| Database | MongoDB Atlas | the demo account is created on first start if it doesn't exist |
+| Web | Vercel | root `client`, settings in `client/vercel.json` |
+| App | EAS Update | `npx eas-cli@latest init`, `npx eas-cli@latest update:configure`, then `npx eas-cli@latest update --channel preview` |

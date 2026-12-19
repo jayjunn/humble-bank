@@ -1,19 +1,25 @@
 import React from 'react';
-import { Text, View, TouchableOpacity } from 'react-native';
-import tw from '../tw';
+import { Pressable, Text } from 'react-native';
+import tw from '../lib/tw';
 
-type Props = { label: string; onPress: () => void; disabled?: boolean };
+type Props = { label: string; onPress: () => void; disabled?: boolean; variant?: 'primary' | 'ghost' };
 
-export default function Button({ label, onPress, disabled }: Props) {
+export default function Button({ label, onPress, disabled, variant = 'primary' }: Props) {
+  const primary = variant === 'primary';
   return (
-    <View style={tw`flex-1 justify-center items-center`}>
-      <TouchableOpacity
-        style={tw.style('w-[200px] h-[60px] bg-primary rounded-[55px] justify-center items-center', disabled && 'opacity-60')}
-        onPress={onPress}
-        disabled={disabled}
-      >
-        <Text style={tw`text-sm font-semibold text-white`}>{label}</Text>
-      </TouchableOpacity>
-    </View>
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      disabled={disabled}
+      style={({ pressed }) =>
+        tw.style(
+          'w-[200px] h-[56px] rounded-full justify-center items-center self-center',
+          primary ? 'bg-primary' : 'border border-primary',
+          (pressed || disabled) && 'opacity-60'
+        )
+      }
+    >
+      <Text style={tw.style('text-sm font-semibold', primary ? 'text-white' : 'text-primary')}>{label}</Text>
+    </Pressable>
   );
 }

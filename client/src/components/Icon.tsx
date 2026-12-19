@@ -1,20 +1,16 @@
-import React from 'react';
+import React, { ComponentProps } from 'react';
 import { View } from 'react-native';
-import AntIcon from 'react-native-vector-icons/AntDesign';
-import tw from '../tw';
+import AntDesign from '@expo/vector-icons/AntDesign';
+import tw from '../lib/tw';
 
-type Props = { name: string };
+export type IconName = ComponentProps<typeof AntDesign>['name'];
 
-const Glyph = ({ name }: Props) => <AntIcon name={name} size={20} color={tw.color('ink')} />;
-
-export const PlainIcon = ({ name }: Props) => (
-  <View style={tw`justify-center items-center`}>
-    <Glyph name={name} />
-  </View>
+export const Icon = ({ name, color = tw.color('ink'), size = 20 }: { name: IconName; color?: string; size?: number }) => (
+  <AntDesign name={name} size={size} color={color} />
 );
 
-export const IconButton = ({ name }: Props) => (
+export const IconButton = ({ name }: { name: IconName }) => (
   <View style={tw`w-[50px] h-[50px] rounded-2xl border-[1.2px] border-edge justify-center items-center`}>
-    <Glyph name={name} />
+    <Icon name={name} />
   </View>
 );

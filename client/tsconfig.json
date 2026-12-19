@@ -1,17 +1,8 @@
 {
+  "extends": "expo/tsconfig.base",
   "compilerOptions": {
-    "target": "esnext",
-    "lib": ["esnext"],
-    "module": "esnext",
-    "moduleResolution": "node",
-    "jsx": "react-native",
     "strict": true,
-    "noEmit": true,
-    "allowJs": false,
-    "esModuleInterop": true,
-    "allowSyntheticDefaultImports": true,
-    "resolveJsonModule": true,
-    "skipLibCheck": true
+    "types": ["jest"]
   },
-  "include": ["App.tsx", "src", "screens", "types"]
+  "include": ["**/*.ts", "**/*.tsx", "expo-env.d.ts"]
 }

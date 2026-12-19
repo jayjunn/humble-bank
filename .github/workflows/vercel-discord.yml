@@ -4,8 +4,11 @@ jobs:
   notify:
     if: contains(fromJSON('["success","failure","error"]'), github.event.deployment_status.state)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - env:
+          GH_TOKEN: ${{ github.token }}
           WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
           STATE: ${{ github.event.deployment_status.state }}
           REPO: ${{ github.event.repository.name }}
@@ -17,7 +20,14 @@ jobs:
         run: |
           [ "$STATE" = success ] && ICON="✅" || ICON="❌"
           [ "$ENV_NAME" = Production ] && LINK="$SITE" || LINK="$URL"
-          MSG="$ICON $REPO | $ENV_NAME | ${SHA::7}
+          C=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA" || echo '{}')
+          TITLE=$(jq -r '.commit.message // "-"' <<<"$C" | head -1)
+          AUTHOR=$(jq -r '.commit.author.name // "-"' <<<"$C")
+          FILES=$(jq -r '[.files[]?.filename] | (.[:5] | join(", ")) + (if length > 5 then " 외 " + ((length - 5) | tostring) + "개" else "" end)' <<<"$C")
+          MSG="$ICON $REPO | $ENV_NAME
+          커밋: $TITLE (${SHA::7}, $AUTHOR)
+          변경 파일: $FILES
+          변경 내역: <https://github.com/$GITHUB_REPOSITORY/commit/$SHA>
           열기: $LINK
           로그: <$LOGS>"
           curl -sf -H "Content-Type: application/json" -d "$(jq -n --arg c "$MSG" '{content:$c}')" "$WEBHOOK"

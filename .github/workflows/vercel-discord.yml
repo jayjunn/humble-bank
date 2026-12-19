@@ -12,7 +12,12 @@ jobs:
           ENV_NAME: ${{ github.event.deployment.environment }}
           URL: ${{ github.event.deployment_status.environment_url || github.event.deployment_status.target_url }}
           SHA: ${{ github.event.deployment.sha }}
+          SITE: https://humble-bank.vercel.app
+          LOGS: https://vercel.com/jayjunns-projects/humble-bank/deployments
         run: |
           [ "$STATE" = success ] && ICON="✅" || ICON="❌"
-          MSG="$ICON $REPO | $ENV_NAME | $URL | ${SHA::7}"
+          [ "$ENV_NAME" = Production ] && LINK="$SITE" || LINK="$URL"
+          MSG="$ICON $REPO | $ENV_NAME | ${SHA::7}
+          열기: $LINK
+          로그: <$LOGS>"
           curl -sf -H "Content-Type: application/json" -d "$(jq -n --arg c "$MSG" '{content:$c}')" "$WEBHOOK"

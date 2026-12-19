@@ -5,6 +5,7 @@ import Animated, { FadeIn, FadeInDown, LinearTransition } from 'react-native-rea
 import { router, useFocusEffect } from 'expo-router';
 import Header from '../components/Header';
 import BalanceCard from '../components/BalanceCard';
+import ButlerCard from '../components/ButlerCard';
 import TransactionItem from '../components/TransactionItem';
 import PressableScale from '../components/PressableScale';
 import { Icon, IconBadge } from '../components/Icon';
@@ -56,7 +57,9 @@ export default function Home() {
 
       <BalanceCard {...summary} />
 
-      <Animated.View entering={FadeInDown.delay(120).springify().damping(16)} style={tw`flex-row gap-2.5 px-5 mt-3.5`}>
+      <ButlerCard />
+
+      <Animated.View entering={FadeInDown.delay(120).springify().damping(16)} style={tw`flex-row gap-2.5 px-5 mt-3`}>
         {ACTIONS.map(({ label, icon, color, href }) => (
           <PressableScale
             key={href}
@@ -69,6 +72,24 @@ export default function Home() {
             <Text style={tw`text-[11px] font-semi text-ink ml-2`}>{label}</Text>
           </PressableScale>
         ))}
+      </Animated.View>
+
+      <Animated.View entering={FadeInDown.delay(150).springify().damping(16)} style={tw`px-5 mt-2.5`}>
+        <PressableScale
+          onPress={() => router.push('/should-buy')}
+          accessibilityRole="button"
+          accessibilityLabel="Should I buy this?"
+          style={[tw`flex-row items-center justify-between bg-surface border border-line rounded-xl px-3.5 py-2.5`, shadow]}
+        >
+          <View style={tw`flex-row items-center`}>
+            <IconBadge name="question-circle" color="#C5A46D" size={24} />
+            <Text style={tw`text-[11px] font-semi text-ink ml-2.5`}>Should I buy this?</Text>
+          </View>
+          <View style={tw`flex-row items-center gap-1`}>
+            <Text style={tw`text-[9.5px] font-medium text-muted`}>Ask Gemini</Text>
+            <Icon name="right" size={10} color={tw.color('accent')} />
+          </View>
+        </PressableScale>
       </Animated.View>
 
       {me && !gmail?.connected && (

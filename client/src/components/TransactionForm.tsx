@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated';
 import { router } from 'expo-router';
 import Button from './Button';
 import Header from './Header';
+import PressableScale from './PressableScale';
+import { Icon } from './Icon';
 import Field, { AmountInput } from './Field';
 import DatePickerField from './DatePickerField';
 import CategoryPicker from './CategoryPicker';
@@ -36,7 +38,34 @@ export default function TransactionForm({ title, isSpending, initial, onSubmit, 
   // Gemini suggests a category while the user types, until they pick one themselves.
   const [picked, setPicked] = useState(!!initial);
   const [suggested, setSuggested] = useState(false);
+  const [quickText, setQuickText] = useState('');
+  const [parsing, setParsing] = useState(false);
   const currency = useMe().data?.currency ?? 'GBP';
+
+  const parseQuick = async () => {
+    const text = quickText.trim();
+    if (!text || parsing) return;
+    setParsing(true);
+    try {
+      const parsed = await api.aiParse(text);
+      if (parsed.amount > 0) setAmount(String(parsed.amount));
+      if (parsed.description) setDescription(parsed.description);
+      if (isSpending && SPEND_CATEGORIES.some((s) => s.id === parsed.category)) {
+        setCategory(parsed.category as CategoryId);
+        setPicked(true);
+      }
+      if (parsed.date) {
+        const d = new Date(parsed.date);
+        if (!Number.isNaN(d.getTime())) setDate(d);
+      }
+      setQuickText('');
+      haptics.tap();
+    } catch {
+      notify('Could not parse that line — try entering manually');
+    } finally {
+      setParsing(false);
+    }
+  };
 
   useEffect(() => {
     const text = description.trim();
@@ -78,7 +107,36 @@ export default function TransactionForm({ title, isSpending, initial, onSubmit, 
       <SuccessOverlay visible={success} />
       <Header title={title} left={{ icon: 'close', label: 'Close', onPress: () => router.back() }} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={tw`flex-1`}>
-        <ScrollView contentContainerStyle={tw`px-5 pt-6 pb-10`} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={tw`px-5 pt-4 pb-10`} keyboardShouldPersistTaps="handled">
+          {!initial && (
+            <Animated.View
+              entering={FadeInDown.springify().damping(16)}
+              style={tw`w-full max-w-[320px] self-center mb-5 flex-row items-center bg-surface border border-line rounded-xl px-3 h-10`}
+            >
+              <TextInput
+                style={tw`flex-1 text-[11px] font-medium text-ink`}
+                placeholder="Quick log: 어제 점심 11000원 or coffee 4.50"
+                placeholderTextColor={tw.color('muted')}
+                value={quickText}
+                onChangeText={setQuickText}
+                onSubmitEditing={parseQuick}
+                returnKeyType="go"
+              />
+              <PressableScale
+                onPress={parseQuick}
+                disabled={parsing || !quickText.trim()}
+                accessibilityRole="button"
+                accessibilityLabel="Parse natural language entry"
+                style={tw`ml-2 w-7 h-7 rounded-lg bg-primary justify-center items-center`}
+              >
+                {parsing ? (
+                  <ActivityIndicator size="small" color="#DFC9A1" />
+                ) : (
+                  <Icon name="arrow-right" size={12} color="#DFC9A1" />
+                )}
+              </PressableScale>
+            </Animated.View>
+          )}
           <Animated.View entering={FadeInDown.springify().damping(16)}>
             <AmountInput
               label={isSpending ? 'How much did you spend?' : 'How much do you want to put in?'}

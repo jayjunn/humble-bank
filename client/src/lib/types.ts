@@ -27,3 +27,40 @@ export interface SyncResult {
   added: number;
   skippedCurrency: number;
 }
+
+export interface ButlerResponse {
+  message: string;
+  mood: 'approve' | 'tease' | 'warn';
+}
+
+export interface ParsedTransaction {
+  amount: number;
+  isSpending: boolean;
+  description: string;
+  category: CategoryId;
+  date: string;
+}
+
+export interface ShouldBuyResponse {
+  verdict: 'buy' | 'wait' | 'pass';
+  headline: string;
+  reason: string;
+  daysOfBudget: number;
+}
+
+export interface PersonaResponse {
+  code: string;
+  title: string;
+  tagline: string;
+  highlights: string[];
+}
+
+export interface WrappedSlide {
+  label: string;
+  stat: string;
+  caption: string;
+}
+
+export interface WrappedResponse {
+  slides: WrappedSlide[];
+}

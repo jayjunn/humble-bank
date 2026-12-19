@@ -1,7 +1,18 @@
 import axios, { isAxiosError } from 'axios';
 import { store, tokenAtom } from './atoms';
 import { tokenStorage } from './tokenStorage';
-import type { Currency, Profile, SyncResult, Transaction, TransactionInput } from './types';
+import type {
+  ButlerResponse,
+  Currency,
+  ParsedTransaction,
+  PersonaResponse,
+  Profile,
+  ShouldBuyResponse,
+  SyncResult,
+  Transaction,
+  TransactionInput,
+  WrappedResponse,
+} from './types';
 
 export const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://humble-bank-api.onrender.com';
 
@@ -34,6 +45,11 @@ export const api = {
   setBudget: (budget: number) => data<Profile>(http.put('/me/budget', { budget })),
   setCurrency: (currency: Currency) => data<Profile>(http.put('/me/currency', { currency })),
   suggestCategory: (description: string) => data<{ category: string }>(http.post('/ai/category', { description })),
+  aiButler: () => data<ButlerResponse>(http.post('/ai/butler')),
+  aiParse: (text: string) => data<ParsedTransaction>(http.post('/ai/parse', { text })),
+  aiShouldBuy: (item: string, price: number) => data<ShouldBuyResponse>(http.post('/ai/should-buy', { item, price })),
+  aiPersona: () => data<PersonaResponse>(http.post('/ai/persona')),
+  aiWrapped: () => data<WrappedResponse>(http.post('/ai/wrapped')),
   gmailConnectUrl: (redirect: string) => data<{ url: string }>(http.get('/gmail/connect', { params: { redirect } })),
   gmailSync: () => data<SyncResult & { transactions: Transaction[] }>(http.post('/gmail/sync')),
   createCaptureKey: () => data<{ key: string }>(http.post('/me/capture-key')),

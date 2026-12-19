@@ -6,6 +6,7 @@ import { router } from 'expo-router';
 import Header from '../components/Header';
 import DonutChart from '../components/charts/DonutChart';
 import MonthlyBarChart from '../components/charts/MonthlyBarChart';
+import { PersonaCard, WrappedCard } from '../components/AiInsightsCards';
 import { Icon } from '../components/Icon';
 import { useMe, useTransactions } from '../hooks/queries';
 import { monthlySpending, spendingByCategory } from '../lib/summary';
@@ -40,6 +41,8 @@ export default function Stats() {
         <Card title="Last 6 months" index={1}>
           <MonthlyBarChart data={monthlySpending(transactions)} budget={me?.budget ?? null} />
         </Card>
+        <PersonaCard />
+        <WrappedCard />
       </ScrollView>
     </SafeAreaView>
   );

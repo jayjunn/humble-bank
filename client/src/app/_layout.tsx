@@ -22,6 +22,7 @@ function Shell() {
         {/* Data entry screens slide up as sheets. */}
         <Stack.Screen name="add-spend" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="add-money" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="should-buy" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="transaction/[id]" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="index" options={{ animation: 'fade' }} />
         <Stack.Screen name="login" options={{ animation: 'fade' }} />

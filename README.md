@@ -56,8 +56,10 @@ expo start
 
 # Tech Stack used for this project
 
-- React Native
+- React Native (Expo) + TypeScript
+- Tailwind CSS ([twrnc](https://github.com/jaredh159/tailwind-react-native-classnames))
+- TanStack React Query + axios
+- Jotai
 - Express
 - Mongo DB
 - Node.js
-- CSS

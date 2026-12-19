@@ -1,10 +1,9 @@
 import React from 'react';
 import TransactionForm from '../src/components/TransactionForm';
 
-export default function AddMoney({ navigation }) {
+export default function AddMoney() {
   return (
     <TransactionForm
-      navigation={navigation}
       title="Add Money"
       amountLabel="How much do you want to put?"
       descriptionPlaceholder="ex. Refund from Apple"

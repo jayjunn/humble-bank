@@ -1,24 +1,26 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Text, TextInput, TouchableOpacity } from 'react-native';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
-import { colors, font } from '../styles';
+import DivideLine from './DivideLine';
+import tw from '../tw';
 import { formatDate } from '../utils';
 
-export default function DatePickerField({ value, onChange }) {
+type Props = { value: Date; onChange: (date: Date) => void };
+
+export default function DatePickerField({ value, onChange }: Props) {
   const [visible, setVisible] = useState(false);
 
   return (
     <>
-      <Text style={font.primary}>Pick your date</Text>
+      <Text style={tw`text-xs font-bold text-ink`}>Pick your date</Text>
       <TouchableOpacity onPress={() => setVisible(true)}>
         <TextInput
           pointerEvents="none"
           editable={false}
-          style={styles.input}
-          placeholderTextColor={colors.muted}
+          style={tw`text-base h-[50px] w-[260px] opacity-40 p-2 mb-[-3px] text-center`}
           value={formatDate(value)}
         />
-        <View style={styles.line} />
+        <DivideLine width="w-60" />
         <DateTimePickerModal
           headerTextIOS="click to change the date"
           isVisible={visible}
@@ -36,16 +38,3 @@ export default function DatePickerField({ value, onChange }) {
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  input: {
-    fontSize: 16,
-    height: 50,
-    width: 260,
-    opacity: 0.4,
-    padding: 8,
-    marginBottom: -3,
-    textAlign: 'center',
-  },
-  line: { marginTop: -2, borderWidth: 0.5, width: 240, opacity: 0.5, margin: 10 },
-});

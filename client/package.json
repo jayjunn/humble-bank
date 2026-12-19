@@ -1,42 +1,33 @@
 {
-  "main": "node_modules/expo/AppEntry.js",
+  "name": "humble-bank",
+  "version": "1.0.0",
+  "main": "index.js",
+  "private": true,
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "eject": "expo eject"
+    "lint": "expo lint"
   },
   "dependencies": {
-    "@react-native-community/datetimepicker": "3.5.2",
-    "@react-native-community/masked-view": "^0.1.10",
-    "@react-navigation/native": "^6.0.2",
-    "@react-navigation/native-stack": "^6.1.0",
-    "axios": "^0.21.4",
-    "expo": "~42.0.1",
-    "expo-status-bar": "~1.0.4",
-    "moment": "^2.29.1",
-    "react": "16.13.1",
-    "react-dom": "16.13.1",
-    "react-native": "https://github.com/expo/react-native/archive/sdk-42.0.0.tar.gz",
-    "react-native-date-picker": "^4.0.0",
-    "react-native-gesture-handler": "~1.10.2",
-    "react-native-modal-datetime-picker": "^11.0.0",
-    "react-native-reanimated": "~2.2.0",
-    "react-native-safe-area-context": "^3.2.0",
-    "react-native-screens": "~3.4.0",
-    "react-native-vector-icons": "^8.1.0",
-    "react-native-web": "~0.13.12"
+    "@expo/vector-icons": "^15.0.2",
+    "@react-native-community/datetimepicker": "9.2.1",
+    "@react-navigation/native": "^7.5.4",
+    "@react-navigation/native-stack": "^7.21.3",
+    "eslint-config-expo": "~58.0.4",
+    "expo": "~58.1.4",
+    "expo-font": "~58.0.12",
+    "expo-splash-screen": "~58.0.15",
+    "expo-status-bar": "~58.0.6",
+    "moment": "^2.31.0",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-modal-datetime-picker": "^18.0.0",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.31.0"
   },
   "devDependencies": {
-    "@babel/core": "^7.9.0",
-    "eslint": "^7.32.0",
-    "eslint-plugin-react": "^7.26.0"
-  },
-  "private": true,
-  "rnpm": {
-    "assets": [
-      "./assets/fonts"
-    ]
+    "eslint": "^9.39.5"
   }
 }

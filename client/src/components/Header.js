@@ -23,7 +23,7 @@ export default function Header(props) {
           left: 20,
           padding: 14,
           bottom: 20,
-          display: iconDisplay ? 'block' : 'none',
+          display: iconDisplay ? 'flex' : 'none',
         }}
         onPress={() => {
           props.navigation.navigate(props.navigateTo);

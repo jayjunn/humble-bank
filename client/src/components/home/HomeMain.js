@@ -1,7 +1,6 @@
 import React from 'react';
 import { Text, View, StyleSheet } from 'react-native';
 import moment from 'moment';
-import * as Font from 'expo-font';
 
 export default function TransList(props) {
   const d = moment();

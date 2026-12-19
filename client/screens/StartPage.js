@@ -1,9 +1,13 @@
 import { StatusBar } from 'expo-status-bar';
 import React from 'react';
+import { API_URL } from '../src/api';
 import MoneyInput from '../src/components/MoneyInput';
 import Button from '../src/components/Button';
 import Header from '../src/components/Header';
-import { StyleSheet, SafeAreaView } from 'react-native';
+import {
+  StyleSheet,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function StartPage({ navigation }) {
   const [inputBudget, setInputBudget] = React.useState();
@@ -14,13 +18,13 @@ export default function StartPage({ navigation }) {
       postInitialBudget(inputBudget);
       setDataApproved(true);
       navigation.navigate('Home');
-    } else if (typeof inputBudget === '') {
+    } else if (!inputBudget) {
       alert('Please add your goal');
     } else alert('Please check your goal again');
   };
 
   const postInitialBudget = (inputBudget) => {
-    return fetch('http://localhost:3001/transaction', {
+    return fetch(`${API_URL}/transaction`, {
       method: 'POST',
       headers: {
         Accept: 'application/json',

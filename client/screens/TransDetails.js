@@ -1,12 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import { API_URL } from '../src/api';
 import {
   Text,
   View,
-  SafeAreaView,
   StyleSheet,
   FlatList,
   Alert,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import SearchBar from '../src/components/SearchBar';
 import TransList from '../src/components/TransItem';
 import DivideLine from '../src/components/DivideLine';
@@ -16,11 +17,7 @@ import { font } from '../src/components/GlobalStyles';
 export default function TransDetails({ route, navigation }) {
   const { remainingBalance, initialLoading } = route.params;
   const [searchTerm, setSearchTerm] = useState('');
-  const [arrayToBeSearched, SetArrayToBeSearched] = useState([]);
-
-  useEffect(() => {
-    SetArrayToBeSearched(initialLoading);
-  }, []);
+  const [arrayToBeSearched, SetArrayToBeSearched] = useState(initialLoading);
 
   const renderItem = ({ item }) => {
     if (item.amount) {
@@ -55,7 +52,7 @@ export default function TransDetails({ route, navigation }) {
           text: 'Yes',
           onPress: () => {
             fetch(
-              `http://localhost:3001/transaction/${targetId.id}`,
+              `${API_URL}/transaction/${targetId.id}`,
               deleteItem
             );
 

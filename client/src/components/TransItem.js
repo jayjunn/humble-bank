@@ -14,7 +14,7 @@ export default function TransList(props) {
     <View style={styles.activities_item}>
       <TouchableOpacity onPress={() => props.deleteItem(props)}>
         <View style={styles.icon}>
-          <IconBtnOnly name={'isv'} />
+          <IconBtnOnly name={'shop'} />
         </View>
       </TouchableOpacity>
 

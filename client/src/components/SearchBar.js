@@ -6,7 +6,7 @@ import { IconBtnOnly } from './Icon';
 export default function SearchBar(props) {
   return (
     <View style={styles.container}>
-      <IconBtnOnly name="search1" />
+      <IconBtnOnly name="search" />
       <TextInput
         style={(font.searchBarPlaceholder, { marginLeft: 10, flex: 1 })}
         placeholder="Search..."

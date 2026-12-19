@@ -1,39 +1,25 @@
 import React from 'react';
-import Icon from 'react-native-vector-icons/AntDesign';
-
 import { StyleSheet, View } from 'react-native';
+import AntIcon from 'react-native-vector-icons/AntDesign';
+import { colors } from '../styles';
 
-function IconBtnOnly(props) {
+export function PlainIcon({ name }) {
   return (
-    <View style={styles.iconBtnOnly}>
-      <Icon name={props.name} size={20} color="#60708F" />
+    <View style={styles.center}>
+      <AntIcon name={name} size={20} color={colors.text} />
     </View>
   );
 }
 
-export default function IconButton(props) {
+export function IconButton({ name }) {
   return (
-    <View style={styles.iconBtnContainer}>
-      <Icon name={props.name} size={20} color="#60708F" />
+    <View style={[styles.center, styles.bordered]}>
+      <AntIcon name={name} size={20} color={colors.text} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  iconBtnContainer: {
-    width: 50,
-    height: 50,
-    borderRadius: 16,
-    borderColor: '#CACBCC',
-    borderWidth: 1.2,
-    justifyContent: 'center',
-    alignItems: 'center',
-    // backgroundColor: '#F9FAFB',
-  },
-  iconBtnOnly: {
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
+  center: { justifyContent: 'center', alignItems: 'center' },
+  bordered: { width: 50, height: 50, borderRadius: 16, borderColor: '#CACBCC', borderWidth: 1.2 },
 });
-
-export { IconBtnOnly, IconButton };

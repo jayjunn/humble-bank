@@ -1,222 +1,66 @@
-import React, { useState, useEffect } from 'react';
-import {
-  StyleSheet,
-  Text,
-  View,
-  SafeAreaView,
-  TouchableOpacity,
-  FlatList,
-  Alert,
-} from 'react-native';
+import React, { useCallback, useState } from 'react';
+import { StyleSheet, Text, View, SafeAreaView, TouchableOpacity, FlatList } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import Header from '../src/components/Header';
-import HomeMain from '../src/components/home/HomeMain';
-import TransList from '../src/components/TransItem';
-import { IconButton, IconBtnOnly } from '../src/components/Icon';
-import { font } from '../src/components/GlobalStyles';
+import BalanceCard from '../src/components/BalanceCard';
+import TransactionItem from '../src/components/TransactionItem';
+import { IconButton, PlainIcon } from '../src/components/Icon';
+import { font } from '../src/styles';
+import { getTransactions, deleteTransaction } from '../src/api';
+import { splitBudget } from '../src/utils';
+
+const ACTIONS = [
+  { label: 'Add Spend', icon: 'tago', screen: 'AddSpend' },
+  { label: 'Add Money', icon: 'plussquare', screen: 'AddMoney' },
+];
 
 export default function Home({ navigation }) {
-  const [initialLoading, setInitialLoading] = useState([]);
-  const [initialBalance, setInitialBalance] = useState(0);
-  const [remainBalance, setRemainBalance] = useState(0);
-  const [sum, setSum] = useState();
-  const remainingBalance = initialBalance.account_balance + sum;
-  const reducer = (previousValue, currentValue) => previousValue + currentValue;
+  const [{ budget, transactions, balance }, setData] = useState(splitBudget([]));
 
-  useEffect(() => {
-    fetchData();
-    resetRemainBalance();
-    const unsubscribe = navigation.addListener('focus', () => {
-      fetchData();
-    });
-    return unsubscribe;
-  }, [navigation]);
+  const load = useCallback(() => {
+    getTransactions().then((data) => setData(splitBudget(data))).catch(console.warn);
+  }, []);
 
-  const resetRemainBalance = () => {
-    setRemainBalance(initialBalance.account_balance + sum);
-  };
+  useFocusEffect(load);
 
-  const fetchData = async () => {
-    try {
-      const res = await fetch(`http://localhost:3001/transaction`);
-      const data = await res.json();
-      setInitialLoading(sortDate(data));
-      setInitialBalance(data[0]);
-      if (data.slice(1).length >= 1) {
-        const amountArray = [];
-        data.slice(1).map((i) => {
-          amountArray.push(i.amount);
-        });
-        setSum(amountArray.reduce(reducer));
-      } else {
-        setSum(0);
-      }
-    } catch (err) {
-      console.log(err);
-    }
-  };
-
-  function sortDate(data) {
-    return data.sort((a, b) => {
-      if (b.created && a.created) {
-        const dateA = new Date(a.created).getTime();
-        const dateB = new Date(b.created).getTime();
-        return dateB - dateA;
-      }
-    });
-  }
-
-  function goToDetailsScreen() {
-    navigation.navigate('TransDetails', {
-      initialLoading: initialLoading,
-      remainingBalance: remainingBalance,
-    });
-  }
-
-  function goToSettingScreen() {
-    navigation.navigate('Setting', {
-      initialBalance: initialBalance,
-    });
-  }
-
-  const renderItem = ({ item }) => {
-    if (item.amount) {
-      return (
-        <TransList
-          created={item.created}
-          amount={item.amount}
-          description={item.description}
-          id={item._id}
-          keyExtractor={(item) => item._id}
-          deleteItem={deleteItem}
-        ></TransList>
-      );
-    }
-  };
-
-  const deleteItem = (targetId) => {
-    const deleteItem = {
-      method: 'DELETE',
-      headers: {
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        id: targetId.id,
-      }),
-    };
-    return Alert.alert(
-      'Confirmation',
-      'Do you want to remove this transaction?',
-      [
-        // The "Yes" button
-        {
-          text: 'Yes',
-          onPress: () => {
-            fetch(
-              `http://localhost:3001/transaction/${targetId.id}`,
-              deleteItem
-            );
-            setInitialLoading(
-              initialLoading.filter((i) => {
-                return i._id !== targetId.id;
-              })
-            );
-            resetRemainBalance();
-            fetchData();
-          },
-        },
-        {
-          text: 'No',
-        },
-      ]
-    );
+  const remove = async (item) => {
+    await deleteTransaction(item._id);
+    load();
   };
 
   return (
     <SafeAreaView>
-      <View style={{ flexDirection: 'row' }}>
-        <TouchableOpacity
-          style={{
-            zIndex: 1,
-            position: 'absolute',
-            left: 20,
-            padding: 14,
-            bottom: 20,
-          }}
-          onPress={() => {
-            goToSettingScreen();
-          }}
-        >
-          <IconButton name="setting" />
-        </TouchableOpacity>
+      <Header
+        title="Home"
+        icon="setting"
+        onIconPress={() => budget && navigation.navigate('Setting', { budget })}
+      />
 
-        <Header
-          pageName={'Home'}
-          icon={'setting'}
-          navigateTo={'Setting'}
-          navigation={navigation}
-          initialBalance={initialBalance}
-          iconDisplay={false}
-        />
+      <BalanceCard balance={balance} />
+
+      <View style={styles.actions}>
+        {ACTIONS.map(({ label, icon, screen }) => (
+          <TouchableOpacity key={screen} onPress={() => navigation.navigate(screen)}>
+            <View style={{ alignItems: 'center' }}>
+              <IconButton name={icon} />
+              <Text style={[font.primary, { paddingTop: 10 }]}>{label}</Text>
+            </View>
+          </TouchableOpacity>
+        ))}
       </View>
 
-      {/* budget card  */}
-      <HomeMain
-        key={1}
-        initialBalance={initialBalance.account_balance}
-        sum={sum}
-        remainingBalance={remainBalance}
-        // remainBalance={remainBalance}
-      ></HomeMain>
-
-      {/* btn container  NEED REFACTORING*/}
-      <View style={styles.budgetBtnBox}>
-        <TouchableOpacity
-          onPress={() => {
-            navigation.navigate('AddSpend');
-          }}
-        >
-          <View style={{ alignItems: 'center' }}>
-            <IconButton style={{ paddingLeft: 10 }} name={'tago'} />
-            <Text style={[font.primary, { paddingTop: 10 }]}>Add Spend</Text>
-          </View>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          onPress={() => {
-            navigation.navigate('AddMoney');
-          }}
-        >
-          <View style={{ alignItems: 'center' }}>
-            <IconButton name={'plussquare'} />
-            <Text style={[font.primary, { paddingTop: 10 }]}>Add Money</Text>
-          </View>
+      <View style={styles.activitiesBar}>
+        <Text style={font.primary}>Recent Activities</Text>
+        <TouchableOpacity onPress={() => navigation.navigate('TransDetails', { transactions, balance })}>
+          <PlainIcon name="bars" />
         </TouchableOpacity>
       </View>
 
-      {/* recent activities bar  NEED REFACTORING */}
-      <View style={styles.activities_bar}>
-        <Text style={styles.idealSpend}>Recent Activities</Text>
-        <TouchableOpacity>
-          <Text
-            onPress={() => {
-              goToDetailsScreen();
-            }}
-          >
-            <IconBtnOnly name={'bars'} />
-          </Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* mapping for transaction list */}
-      <View style={styles.listContainer}>
+      <View style={{ height: 270 }}>
         <FlatList
-          data={initialLoading}
-          renderItem={renderItem}
-          keyExtractor={(item) => {
-            return item._id.toString();
-          }}
-          extraData={initialLoading}
+          data={transactions}
+          keyExtractor={(item) => item._id}
+          renderItem={({ item }) => <TransactionItem item={item} onDelete={(t) => remove(t).catch(console.warn)} />}
         />
       </View>
     </SafeAreaView>
@@ -224,37 +68,14 @@ export default function Home({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  navigation: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    paddingTop: 20,
-    marginBottom: 70,
-  },
-  budgetADay: {
-    alignItems: 'center',
-  },
-  budgetBtnBox: {
-    marginTop: 60,
-    flexDirection: 'row',
-    justifyContent: 'space-evenly',
-  },
-  activities_container: {},
-  activities_bar: {
+  actions: { marginTop: 60, flexDirection: 'row', justifyContent: 'space-evenly' },
+  activitiesBar: {
     marginTop: 40,
+    marginBottom: 10,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: 5,
-    paddingLeft: 40,
-    paddingRight: 40,
-    marginBottom: 10,
-  },
-  listContainer: {
-    height: 270,
-  },
-  idealSpend: {
-    fontSize: 12,
-    color: '#60708F',
-    fontWeight: '700',
+    paddingHorizontal: 40,
   },
 });

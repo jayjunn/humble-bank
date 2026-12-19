@@ -1,18 +1,19 @@
 import React from 'react';
 import { StyleSheet, View, TextInput } from 'react-native';
-import { font } from './GlobalStyles';
-import { IconBtnOnly } from './Icon';
+import { font } from '../styles';
+import { PlainIcon } from './Icon';
 
-export default function SearchBar(props) {
+export default function SearchBar({ value, onChangeText }) {
   return (
     <View style={styles.container}>
-      <IconBtnOnly name="search1" />
+      <PlainIcon name="search1" />
       <TextInput
-        style={(font.searchBarPlaceholder, { marginLeft: 10, flex: 1 })}
+        style={[font.searchBarPlaceholder, styles.input]}
         placeholder="Search..."
         placeholderTextColor="#8B98B1"
-        onChangeText={props.onChangeText}
-      ></TextInput>
+        value={value}
+        onChangeText={onChangeText}
+      />
     </View>
   );
 }
@@ -28,4 +29,5 @@ const styles = StyleSheet.create({
     borderWidth: 0.5,
     borderRadius: 16,
   },
+  input: { marginLeft: 10, flex: 1 },
 });

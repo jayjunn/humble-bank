@@ -1,34 +1,25 @@
 import React from 'react';
 import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
-import { font } from './GlobalStyles';
-export default function Button(props) {
+import { colors, font } from '../styles';
+
+export default function Button({ label, onPress }) {
   return (
-    <View style={styles.btn_container}>
-      <TouchableOpacity
-        style={styles.button}
-        onPress={() => {
-          props.id ? props.callBack(props.id) : props.callBack();
-        }}
-      >
-        <Text style={font.midWhite}>{props.btnCopy}</Text>
+    <View style={styles.container}>
+      <TouchableOpacity style={styles.button} onPress={onPress}>
+        <Text style={font.midWhite}>{label}</Text>
       </TouchableOpacity>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  container: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   button: {
     width: 200,
     height: 60,
-    backgroundColor: '#8438FF',
+    backgroundColor: colors.primary,
     borderRadius: 55,
-    borderWidth: 1,
-    borderColor: '#8438FF',
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  btn_container: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  enter: {
-    color: 'white',
   },
 });

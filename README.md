@@ -36,15 +36,19 @@ cd ios
 pod install
 ```
 
-3. Start development server in the server folder
+3. Start the API server (needs MongoDB on `localhost:27017`, or set `MONGO_URL`)
 
 ```
+cd server
+npm install
 npm start
 ```
 
-4. Start client in the root folder
+4. Start the client
 
 ```
+cd client
+npm install
 expo start
 ```
 

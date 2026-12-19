@@ -1,73 +1,34 @@
 const Transaction = require('../model/model');
 
-const getTransaction = async (req, res) => {
+const FIELDS = ['account_balance', 'category', 'amount', 'description', 'created', 'spending', 'addMoney'];
+
+const pick = (body) => Object.fromEntries(FIELDS.filter((k) => k in body).map((k) => [k, body[k]]));
+
+const handle = (fn) => async (req, res) => {
   try {
-    const budget = await Transaction.find();
-    res.status(200);
-    res.send(budget);
+    await fn(req, res);
   } catch (e) {
-    console.log(e);
-    res.status(500);
+    console.error(e);
+    res.status(500).send(e.message);
   }
 };
 
-const postTransaction = async (req, res) => {
-  const account_balance = req.body.account_balance;
-  const category = req.body.category;
-  const amount = req.body.amount;
-  const description = req.body.description;
-  const created = req.body.created;
-  const spending = req.body.spending;
-  const addMoney = req.body.addMoney;
-  try {
-    const transaction = await Transaction.create({
-      account_balance,
-      category,
-      amount,
-      description,
-      created,
-      spending,
-      addMoney,
-    });
-    res.status(200);
-    res.send(transaction);
-  } catch (e) {
-    console.log(e);
-    res.status(500);
-    res.send(e);
-  }
-};
+const getTransactions = handle(async (req, res) => {
+  res.send(await Transaction.find());
+});
 
-const deleteTransaction = async (req, res) => {
-  const id = req.body.id;
-  Transaction.deleteOne({ _id: id }, (err) => {
-    if (err) {
-      console.log(err);
-      res.status(500).send(err);
-    }
-    res.status(200).send('it has been deleted');
-  });
-};
+const createTransaction = handle(async (req, res) => {
+  res.send(await Transaction.create(pick(req.body)));
+});
 
-const putRequest = async (req, res) => {
-  const id = req.body.id;
-  const account_balance = req.body.account_balance;
-  Transaction.findByIdAndUpdate(
-    { _id: id },
-    { account_balance: account_balance },
-    (err) => {
-      if (err) {
-        console.log(err);
-        res.status(500).send();
-      }
-      res.status(200).send(`it has been updated `);
-    }
-  );
-};
+const deleteTransaction = handle(async (req, res) => {
+  await Transaction.deleteOne({ _id: req.params.id });
+  res.send('deleted');
+});
 
-module.exports = {
-  getTransaction,
-  postTransaction,
-  deleteTransaction,
-  putRequest,
-};
+const updateBalance = handle(async (req, res) => {
+  await Transaction.findByIdAndUpdate(req.params.id, { account_balance: req.body.account_balance });
+  res.send('updated');
+});
+
+module.exports = { getTransactions, createTransaction, deleteTransaction, updateBalance };

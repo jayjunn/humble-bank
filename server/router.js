@@ -1,14 +1,9 @@
 const router = require('express').Router();
-const {
-  getTransaction,
-  postTransaction,
-  deleteTransaction,
-  putRequest,
-} = require('./controllers/index');
+const c = require('./controllers');
 
-router.get('/transaction', getTransaction);
-router.post('/transaction', postTransaction);
-router.delete('/transaction/:id', deleteTransaction);
-router.put('/transaction/:id', putRequest);
+router.get('/transaction', c.getTransactions);
+router.post('/transaction', c.createTransaction);
+router.delete('/transaction/:id', c.deleteTransaction);
+router.put('/transaction/:id', c.updateBalance);
 
 module.exports = router;

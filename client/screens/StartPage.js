@@ -1,74 +1,37 @@
+import React, { useState } from 'react';
+import { StyleSheet, SafeAreaView } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import React from 'react';
 import MoneyInput from '../src/components/MoneyInput';
 import Button from '../src/components/Button';
 import Header from '../src/components/Header';
-import { StyleSheet, SafeAreaView } from 'react-native';
+import { createTransaction } from '../src/api';
 
 export default function StartPage({ navigation }) {
-  const [inputBudget, setInputBudget] = React.useState();
-  const [dataApproved, setDataApproved] = React.useState(false);
+  const [budget, setBudget] = useState('');
 
-  const postBudget = () => {
-    if (inputBudget > 0) {
-      postInitialBudget(inputBudget);
-      setDataApproved(true);
-      navigation.navigate('Home');
-    } else if (typeof inputBudget === '') {
-      alert('Please add your goal');
-    } else alert('Please check your goal again');
-  };
-
-  const postInitialBudget = (inputBudget) => {
-    return fetch('http://localhost:3001/transaction', {
-      method: 'POST',
-      headers: {
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        account_balance: inputBudget,
-        amount: 0,
-      }),
-    });
+  const save = async () => {
+    if (!budget) return alert('Please add your goal');
+    if (!(Number(budget) > 0)) return alert('Please check your goal again');
+    await createTransaction({ account_balance: Number(budget), amount: 0 });
+    navigation.navigate('Home');
   };
 
   return (
     <SafeAreaView style={styles.container}>
-      <Header headerName={`Bankaver`} />
+      <Header />
       <MoneyInput
-        mainCopy={`What's the most you want to spend?`}
-        value={inputBudget}
-        onChangeText={setInputBudget}
-        placeholder={`Set your goal`}
+        label="What's the most you want to spend?"
+        placeholder="Set your goal"
+        value={budget}
+        onChangeText={setBudget}
         keyboardType="numeric"
       />
-
-      {/* </View> */}
-
-      {/* btn */}
-      <Button
-        callBack={postBudget}
-        navigation={navigation}
-        btnCopy={`Enter`}
-        dataApproved={dataApproved}
-      ></Button>
+      <Button label="Enter" onPress={() => save().catch(console.warn)} />
       <StatusBar style="auto" />
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    marginTop: 100,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  lineStyle: {
-    marginTop: -3,
-    borderWidth: 0.5,
-    opacity: 0.3,
-    margin: 10,
-  },
+  container: { flex: 1, marginTop: 100, alignItems: 'center', justifyContent: 'center' },
 });

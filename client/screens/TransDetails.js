@@ -1,153 +1,46 @@
-import React, { useState, useEffect } from 'react';
-import {
-  Text,
-  View,
-  SafeAreaView,
-  StyleSheet,
-  FlatList,
-  Alert,
-} from 'react-native';
+import React, { useState } from 'react';
+import { Text, View, SafeAreaView, StyleSheet, FlatList } from 'react-native';
 import SearchBar from '../src/components/SearchBar';
-import TransList from '../src/components/TransItem';
+import TransactionItem from '../src/components/TransactionItem';
 import DivideLine from '../src/components/DivideLine';
 import Header from '../src/components/Header';
-import { font } from '../src/components/GlobalStyles';
+import { font } from '../src/styles';
+import { deleteTransaction } from '../src/api';
 
 export default function TransDetails({ route, navigation }) {
-  const { remainingBalance, initialLoading } = route.params;
+  const [transactions, setTransactions] = useState(route.params.transactions);
+  const [balance, setBalance] = useState(route.params.balance);
   const [searchTerm, setSearchTerm] = useState('');
-  const [arrayToBeSearched, SetArrayToBeSearched] = useState([]);
 
-  useEffect(() => {
-    SetArrayToBeSearched(initialLoading);
-  }, []);
+  const term = searchTerm.toLowerCase();
+  const results = transactions.filter((t) => !term || (t.description || '').toLowerCase().includes(term));
 
-  const renderItem = ({ item }) => {
-    if (item.amount) {
-      return (
-        <TransList
-          created={item.created}
-          amount={item.amount}
-          description={item.description}
-          id={item._id}
-          deleteItem={deleteItem}
-        />
-      );
-    }
+  const remove = async (item) => {
+    await deleteTransaction(item._id);
+    setTransactions((list) => list.filter((t) => t._id !== item._id));
+    setBalance((b) => b - item.amount);
   };
-
-  const deleteItem = (targetId) => {
-    const deleteItem = {
-      method: 'DELETE',
-      headers: {
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        id: targetId.id,
-      }),
-    };
-    return Alert.alert(
-      'Confirmation',
-      'Do you want to remove this transaction?',
-      [
-        {
-          text: 'Yes',
-          onPress: () => {
-            fetch(
-              `http://localhost:3001/transaction/${targetId.id}`,
-              deleteItem
-            );
-
-            SetArrayToBeSearched(
-              arrayToBeSearched.filter((i) => {
-                return i._id !== targetId.id;
-              })
-            );
-            navigation.setParams({
-              remainingBalance: remainingBalance - targetId.amount,
-            });
-          },
-        },
-        {
-          text: 'No',
-        },
-      ]
-    );
-  };
-
-  const searchResult = arrayToBeSearched.filter((i) => {
-    if (searchTerm === '') {
-      return i;
-    } else if (
-      i.description &&
-      i.description.toLowerCase().includes(searchTerm.toLowerCase())
-    ) {
-      return i;
-    }
-  });
 
   return (
-    <SafeAreaView
-      style={[
-        styles.container,
-        {
-          justifyContent: 'center',
-          flexDirection: 'column',
-        },
-      ]}
-    >
-      <Header
-        navigation={navigation}
-        pageName={'Details'}
-        icon={'home'}
-        navigateTo={'Home'}
-        iconDisplay={true}
-      />
+    <SafeAreaView style={styles.container}>
+      <Header title="Details" icon="home" onIconPress={() => navigation.navigate('Home')} />
 
-      {/* header */}
-      <View
-        style={{
-          //   flex: 1,
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          width: '70%',
-          marginBottom: 24,
-        }}
-      >
+      <View style={styles.balanceRow}>
         <Text style={font.lighterPrimary}>Remaining Balance</Text>
-        <Text style={font.lighterPrimary}>{`£ ${remainingBalance}`}</Text>
+        <Text style={font.lighterPrimary}>{`£ ${balance}`}</Text>
       </View>
 
       <View style={{ marginTop: 10, marginBottom: 14 }}>
         <DivideLine />
       </View>
 
-      {/* adding this in the future  */}
-      {/* <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          width: '80%',
-          marginBottom: 14,
-        }}
-      >
-        <Text>Activities</Text>
-        <Text>Activities</Text>
-      </View> */}
+      <SearchBar value={searchTerm} onChangeText={setSearchTerm} />
 
-      {/* searchbar */}
-      <SearchBar onChangeText={setSearchTerm} value={searchTerm} />
-
-      {/* transaction list */}
       <View style={{ height: 500 }}>
         <FlatList
-          data={searchResult}
-          renderItem={renderItem}
-          keyExtractor={(item) => {
-            return item._id.toString();
-          }}
-          extraData={arrayToBeSearched}
+          data={results}
+          keyExtractor={(item) => item._id}
+          renderItem={({ item }) => <TransactionItem item={item} onDelete={(t) => remove(t).catch(console.warn)} />}
         />
       </View>
       <DivideLine />
@@ -156,8 +49,6 @@ export default function TransDetails({ route, navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flexDirection: 'column',
-    alignItems: 'center',
-  },
+  container: { flexDirection: 'column', alignItems: 'center', justifyContent: 'center' },
+  balanceRow: { flexDirection: 'row', justifyContent: 'space-between', width: '70%', marginBottom: 24 },
 });
